@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto'
 import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { parseTrace } from '../src/trace.mjs'
-import { summary, timelineSvg } from '../src/present.mjs'
+import { timelineSvg, summary } from '../src/report.mjs'
 import { runWorker } from '../test-support/browser.mjs'
 const root = new URL('../',import.meta.url)
 const file = name => readFileSync(new URL(name,root),'utf8')
@@ -51,9 +51,11 @@ test('CLI SVG exactly matches the checked-in report and has no remote resources'
   const svg=cli(['--demo','--svg'])
   assert.equal(svg,file('assets/example.svg'))
   assert.doesNotMatch(svg,/<script|foreignObject|href=|<image|@import/)
-  assert.match(svg,/3s less coverage/)
+  assert.match(svg,/Shell #6 by 50%.*8s less coverage/)
   assert.match(cli(['--demo','--svg','--turn','3']),/Timeline withheld/)
   assert.match(cli(['--demo','--svg','--zh']),/覆盖减少/)
+  assert.match(cli(['examples/after.jsonl','--svg']),/40s after the last tool/)
+  assert.match(cli(['--demo']),/Selected call.*#6 Shell/)
 })
 test('HTML holds one selected turn with its original number, locale and no text',()=>{
   const log=file('examples/claude.jsonl').replaceAll('Example','TEST_CANARY').replaceAll('Synthetic','TEST_CANARY')
@@ -88,24 +90,27 @@ test('demo has a pinned script, disabled connections and no embedded user report
   assert.doesNotMatch(page,/<script[^>]+src=|<iframe|<img |@import|localStorage|sessionStorage|IndexedDB|WebSocket|sendBeacon|XMLHttpRequest|fetch\(/i)
   assert.doesNotMatch(app,/import\s+\{|__APP__|__DIGEST__/)
 })
-test('actual bundled browser worker agrees with Node for both fixtures',async ()=>{
+test('actual bundled browser worker agrees with Node for all fixtures',async ()=>{
   const packed=extract(file('docs/index.html'))
   const src=JSON.parse(packed.match(/^const WORKER = (.+)$/m)[1])
-  for (const input of [file('examples/codex.jsonl'),file('examples/claude.jsonl'),'unknown']) {
+  for (const input of [file('examples/codex.jsonl'),file('examples/claude.jsonl'),file('examples/after.jsonl'),'unknown']) {
     const {result:data}=await runWorker(src,input)
     if (input==='unknown') assert.deepEqual(data,{error:'unsupported'})
     else assert.deepEqual(data.trace,await parseTrace(input))
   }
 })
 
-test('the pinned script initializes for both demos and single-turn snapshots',()=>{
+test('the pinned script explains each example and withholds rankings for conflicting clocks',()=>{
   const pages = [
-    [file('docs/index.html'),'?lang=en','180s of calls fit into 100s'],
-    [file('docs/index.html'),'?example=claude&lang=zh','76秒'],
-    [cli(['--demo','--turn','2','--html']),'','in sequence'],
-    [cli(['--demo','--turn','3','--html','--zh']),'','时间记录不一致']
+    [file('docs/index.html'),'?lang=en','180s of calls fit into 100s','Check Shell #6 first','Why this recommendation?','Shell #2 · 50%'],
+    [file('docs/index.html'),'?example=claude&lang=zh','76秒','判断依据'],
+    [file('docs/index.html'),'?example=after&lang=zh','返回后的 40秒','38秒','三行','中位数','判断依据'],
+    [file('docs/index.html'),'?example=__proto__','Check Shell #6 first'],
+    [cli(['--demo','--turn','2','--html']),'','in sequence','Check the wait for Input #2','Keep safety approvals'],
+    [cli(['--demo','--turn','3','--html','--zh']),'','时间记录不一致','核对时间戳'],
+    [cli(['examples/after.jsonl','--html']),'?example=codex','40s after the last tool','median time']
   ]
-  for (const [page,search,expected] of pages) {
+  for (const [page,search,...expected] of pages) {
     const nodes=new Map()
     const document={documentElement:{},addEventListener(){},getElementById(id){
       if(!nodes.has(id)) nodes.set(id,{style:{setProperty(){}},classList:{toggle(){}},addEventListener(){}})
@@ -113,6 +118,8 @@ test('the pinned script initializes for both demos and single-turn snapshots',()
     }}
     document.getElementById('initial').textContent=JSON.stringify(snapshot(page))
     new Script(extract(page)).runInNewContext({document,URLSearchParams,location:{search},navigator:{language:'en-US'}})
-    assert.ok(nodes.get('instrument').innerHTML.includes(expected))
+    const html=nodes.get('instrument').innerHTML
+    for(const literal of expected) assert.ok(html.includes(literal),literal)
+    if (expected.includes('核对时间戳')) assert.doesNotMatch(html,/id="explain"|data-do="check-call"/)
   }
 })

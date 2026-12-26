@@ -1,0 +1,7 @@
+{"timestamp":"2026-01-03T09:00:00.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"demo-after"}}
+{"timestamp":"2026-01-03T09:00:04.000Z","type":"response_item","payload":{"type":"function_call","name":"read_file","call_id":"first"}}
+{"timestamp":"2026-01-03T09:00:08.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"first","output":""}}
+{"timestamp":"2026-01-03T09:00:14.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"second"}}
+{"timestamp":"2026-01-03T09:00:20.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"second","output":"Wall time: 5.7 seconds\nOutput:"}}
+{"timestamp":"2026-01-03T09:00:58.000Z","type":"response_item","payload":{"type":"message","role":"assistant","phase":"final_answer","content":[]}}
+{"timestamp":"2026-01-03T09:01:00.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"demo-after","duration_ms":60000,"time_to_first_token_ms":2000}}

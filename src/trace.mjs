@@ -28,7 +28,7 @@ const tools = new Map([
   ['write', 'edit multiedit write apply_patch notebookedit write_file'],
   ['web', 'webfetch websearch web_search web_search_call fetch search_query'],
   ['agent', 'task agent spawn_agent send_input close_agent resume_agent'],
-  ['input', 'askuserquestion request_user_input request_permissions'],
+  ['input', 'askuserquestion request_user_input request_user_input_async request_permissions'],
   ['wait', 'wait wait_agent wait_for_agent write_stdin taskoutput'],
   ['code', 'exec code_mode'],
   ['plan', 'update_plan todowrite exitplanmode enterplanmode']
@@ -150,8 +150,14 @@ export function createReader() {
       calls.push({ kind, start: pair.start - start, end: pair.end - start, wallMs })
     }
     if (!conflict) calls.sort((a, b) => a.start - b.start || b.end - a.end)
+    // An explicit final-answer event is a timestamp, not a measurement of
+    // model work or the moment at which a user first saw streamed output.
+    const finalMs = duration(turn.finalAt - start)
+    const useFinal = !conflict && state === 'complete' && finalMs !== null &&
+      finalMs <= ms && calls.every(c => c.end <= finalMs)
     turns.push({
       ms, observedMs, reportedMs, firstTokenMs, state, timing: conflict ? 'unplaced' : 'events',
+      ...(useFinal ? {finalAnswerMs:finalMs} : {}),
       warnings: notes, calls
     })
     turn = null
@@ -178,6 +184,10 @@ export function createReader() {
     if (!turn && k === 'message' && p.role !== 'assistant' && p.role !== 'user') return
     observe(t)
     if (!prompt) turn.progress = true
+    if (p.phase === 'final_answer' &&
+      ((isEvent && k === 'agent_message') || (!isEvent && k === 'message' && p.role === 'assistant'))) {
+      turn.finalAt = Math.min(turn.finalAt ?? t, t)
+    }
     if (invocations.has(k)) pair(turn.main, p.call_id, t, category(p.name))
     if (responses.has(k)) pair(turn.main, p.call_id, t, null, headerMs(p.output))
     if (nativeTools.has(k)) pair(turn.native, p.call_id, t, nativeTools.get(k))

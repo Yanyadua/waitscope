@@ -2,7 +2,8 @@ import { buildPages } from './pages.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { limits, parseTrace } from '../src/trace.mjs'
-import { mark, timelineSvg } from '../src/present.mjs'
+import { mark } from '../src/present.mjs'
+import { timelineSvg } from '../src/report.mjs'
 
 const root = new URL('../', import.meta.url)
 const read = path => readFile(new URL(path, root), 'utf8')
@@ -16,7 +17,7 @@ async function output(path, data) {
 }
 
 const samples = {}
-for (const source of ['codex', 'claude']) {
+for (const source of ['codex', 'claude', 'after']) {
   samples[source] = await parseTrace(await read('examples/' + source + '.jsonl'))
 }
 // A small, explicit list of first-party modules, all using one-line named
@@ -32,7 +33,7 @@ const script = [
   'const DEMOS = ' + JSON.stringify(samples),
   'const MAX_BYTES = ' + limits.bytes,
   'const WORKER = ' + JSON.stringify(worker),
-  await bundle(['measure', 'present', 'icons', 'read-local', 'app'])
+  await bundle(['measure', 'diagnose', 'insight', 'present', 'report', 'icons', 'read-local', 'app'])
 ].join('\n')
 if (/<\/script/i.test(script)) throw new Error('Unexpected script delimiter')
 const digest = createHash('sha256').update(script).digest('base64')
@@ -47,7 +48,7 @@ const page = (await read('src/shell.html'))
 await output('docs/index.html', page)
 await output('assets/example.svg', timelineSvg(samples.codex, 0))
 await buildPages({read,output,bundle,worker,samples,maxBytes:limits.bytes,favicon,root,checking})
-console.log(checking ? 'Built files match source.' : 'Built the profiler, timing puzzle, comparison preview and README diagram.')
+console.log(checking ? 'Built files match source.' : 'Built the profiler, timing puzzle, comparison and README diagram.')
 
 
 if (process.argv.includes('--dist')) {
@@ -65,11 +66,20 @@ if (process.argv.includes('--dist')) {
     ...imports,
     'const assets = ' + JSON.stringify(resources),
     'const resource = name => assets[name]',
-    await bundle(['trace','measure','present']),
+    await bundle(['trace','measure','diagnose','insight','present','report']),
     body
   ].join('\n')
   await mkdir(new URL('dist/', root), {recursive:true})
-  await writeFile(new URL('dist/waitscope.mjs',root), single, {mode:0o755})
-  await writeFile(new URL('dist/waitscope.html',root), page)
-  console.log('Packaged standalone CLI and offline HTML.')
+  const artifacts = {
+    'waitscope.html': page,
+    'waitscope-compare.html': await read('docs/compare/index.html'),
+    'waitscope.mjs': single
+  }
+  const sums=[]
+  for (const [name,content] of Object.entries(artifacts)) {
+    await writeFile(new URL('dist/'+name,root),content,{mode:name.endsWith('.mjs')?0o755:0o644})
+    sums.push(createHash('sha256').update(content).digest('hex')+'  '+name)
+  }
+  await writeFile(new URL('dist/SHA256SUMS.txt',root),sums.join('\n')+'\n')
+  console.log('Packaged the offline profiler, comparison, CLI and checksums.')
 }

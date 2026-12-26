@@ -1,7 +1,7 @@
 {
   "name": "waitscope",
-  "version": "0.1.1",
-  "description": "Local turn timelines and overlap analysis for Codex and Claude Code",
+  "version": "0.2.0",
+  "description": "Local timing analysis and repeated-run comparisons for Codex and Claude Code",
   "license": "MIT",
   "author": "Yanyadua",
   "type": "module",

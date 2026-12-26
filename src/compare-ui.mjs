@@ -10,6 +10,7 @@ const tag = side => demo ? l('Sample ','样例 ')+side.file : l('File ','文件 
 const reset = () => {
   demo = true
   slots = PRESETS.map((trace,i) => selectedSide(trace,0,i+1))
+  resetTrials()
   renderCompare()
 }
 function replaceFiles(traces, side) {
@@ -24,6 +25,7 @@ function replaceFiles(traces, side) {
     slots=[selectedSide(one,0,1),one.turns.length>1?selectedSide(one,1,1):null]
   }
   demo=false
+  resetTrials()
   renderCompare()
 }
 
@@ -123,20 +125,36 @@ function breakdown(report) {
       ${table(l('Span sum','跨度总和'),groups)}</details>`:''}`
 }
 
+function compareAdvice(report) {
+  const finding=explainChanges(report,zh)
+  if (!finding) return ''
+  const rows=phaseChanges(report).map(r=>row(l(r.en,r.cn),r.key,r.left,r.right,r.change)).join('')
+  return `<section class="compareAdvice">
+    <p>${finding.why}</p><p><b>${l('Next test','下一步')}</b>${finding.next}</p>
+    <details><summary>${l('Show the four parts of elapsed time','按四个阶段核对差值')}</summary>
+      ${table(l('Phase','阶段'),rows)}
+      <p class="note">${l('The four differences add up to the change in elapsed time before rounding. Two runs alone cannot establish a cause.',
+      '按毫秒相加，四项差值等于整轮耗时变化。两次运行本身无法证明原因。')}</p>
+    </details></section>`
+}
+
 function findings(report) {
   const {a,b,delta,status}=report
   const labels=[a,b].map((s,i)=>sides[i]+' · '+stateName(s.state,zh)).join('　')
   const changes=l('Change in coverage ','覆盖变化 ')+shownValue('coveredMs',delta.coveredMs,zh,true)+
     l(' and in gaps ','，空档变化 ')+shownValue('uncoveredMs',delta.uncoveredMs,zh,true)
-  const lead=demo && delta.sumMs>0 && delta.coveredMs<0 && delta.uncoveredMs<0 ?
-    l(`The calls add up to ${f(delta.sumMs)} more. After merging overlaps, coverage falls by ${f(-delta.coveredMs)} and gaps shrink by ${f(-delta.uncoveredMs)}.`,
-      `调用跨度相加多了 ${f(delta.sumMs)}。合并重叠后，工具覆盖少了 ${f(-delta.coveredMs)}，空档也少了 ${f(-delta.uncoveredMs)}。`):changes
+  const sum=shownValue('sumMs',delta.sumMs,zh,true)
+  const extra=shownValue('excessMs',delta.excessMs,zh,true)
+  const lead=status==='complete' && delta.sumMs*delta.coveredMs<0 ?
+    l(`Sum of call spans ${sum}. Double counting from overlaps ${extra}. Subtracting the overlaps reverses the trend.`,
+      `调用跨度总和 ${sum}，其中重复计算的时间 ${extra}。扣除重叠后，工具覆盖变化为 ${shownValue('coveredMs',delta.coveredMs,zh,true)}。`):changes
   const notes=comparisonNotes(report,zh)
   return `<div class="eyeline"><span>${demo?icon('play',14)+l('Synthetic example','合成示例'):icon('lock',15)+l('Local only','仅本机')}</span><small>${labels}</small></div>
     <h1>${comparisonTitle(report,zh)}</h1>
     ${notes.length?`<div role="note" class="warning">${notes.join(' ')}</div>`:''}
     ${status!=='unplaced'?`<p class="lead">${lead}</p>${chart(report)}`:
       `<p class="note">${l('Reported totals','客户端报告用时')}　A ${f(a.reportedMs)}　B ${f(b.reportedMs)}</p>`}
+    ${compareAdvice(report)}
     ${breakdown(report)}
     <div class="follow">
       <button class="go" data-cmd="copy">${icon('copy',16)}${l('Copy comparison','复制对比结果')}</button>
@@ -149,23 +167,24 @@ function reportForSlots() {
   return compareTurns(slots[0].trace,slots[0].index,slots[1].trace,slots[1].index)
 }
 function renderCompare() {
-  document.title=l('Compare turns · Waitscope','对比两轮会话 · Waitscope')
-  navigation(l('Compare · Preview','会话对比 · 预览'),`<button id="help">${l('Help','说明')}</button>`,renderCompare)
+  document.title=repeated?l('Repeated runs · Waitscope','多轮复测 · Waitscope'):l('Compare turns · Waitscope','对比两轮会话 · Waitscope')
+  navigation(l('Compare','会话对比'),`<button id="help">${l('Help','说明')}</button>`,renderCompare)
   $('help').onclick=help
   const complete=slots.every(Boolean)
   $('view').innerHTML=`<div class="compareTools"><button class="go" data-cmd="open">${icon('open')}${l('Open logs','打开日志')}</button>
-    ${demo?`<span>${l('Choose one file with two turns, or two files.','可以打开同一份日志的两轮，或分别选择两份日志。')}</span>`:
-    `<button data-cmd="clear">${icon('close')}${l('Clear logs','清空日志')}</button>`}
+    ${demo?'':`<button data-cmd="clear">${icon('close')}${l('Clear logs','清空日志')}</button>`}
+    ${compareModes()}
     <a class="home" href="${appLink()}" target="_blank" rel="noreferrer">${l('Single turn','单轮分析')}${icon('link',15)}</a></div>
-    <div class="sources">${selector(0)}
+    ${repeated?trialSetup():`<div class="sources">${selector(0)}
       <button class="swap" data-cmd="swap" ${complete?'':'disabled'} aria-label="${l('Swap A and B','交换 A 和 B')}" title="${l('Swap A and B','交换 A 和 B')}">⇄</button>
       ${selector(1)}</div>
     <article class="result">${complete?findings(reportForSlots()):
       `<h2>${l('One turn loaded. Choose a second log.','只读到一轮，请再选一份日志。')}</h2>
-      <button class="go" data-cmd="replace" data-side="1">${l('Open file B','打开文件 B')}</button>`}</article>
+      <button class="go" data-cmd="replace" data-side="1">${l('Open file B','打开文件 B')}</button>`}</article>`}
     <footer><span>${icon('lock',15)}${l('Files stay in this tab. No assumptions about causes.','文件仅在当前标签页处理。用时差异不能直接归因。')}</span>
     ${/^https?:$/.test(location.protocol)?`<a href="./index.html" download="waitscope-compare.html">${l('Save offline app','保存离线版')}</a>`:''}
     ${external(feedback,l('Give feedback','反馈体验'))}</footer>`
+  if (repeated) setupTrials()
 }
 
 function help() {
@@ -174,6 +193,8 @@ function help() {
       'Codex 日志通常按日期放在 <code>~/.codex/sessions/</code>，Claude Code 日志按项目放在 <code>~/.claude/projects/</code>。只读取你选中的 JSONL 文件。需要离线使用时，先保存网页，再断网打开日志。'),
     l('Drop one or two JSONL logs. One file selects its first two turns. Two files select the first turn in each. Use the turn menus to compare the same task. Choose A and B yourself. No matching by prompts or call IDs.',
       '拖入一份 JSONL 时默认选择前两轮。拖入两份则分别选择第一轮。用轮次菜单选出相同任务。不会按对话、命令或调用标识自动匹配。'),
+    l('For repeated runs, select at least two complete turns per group. With one file choose disjoint numbers, or use separate files for A and B. Keep the task and model fixed.',
+      '多轮复测时，每组至少选两轮完整记录。一份文件中选择互不重复的编号，或分别导入 A 和 B 的文件。尽量保持模型和任务一致。'),
     l('The clock starts at zero in each row. The change is B minus A. Elapsed time equals tool coverage plus time without a paired call. Coverage equals the sum of spans minus double counting.',
       '每轮从零开始，用同一刻度绘制，变化量按 B 减 A 计算。整轮用时等于调用覆盖加空档，覆盖等于跨度总和减去重复计时。'),
     l('A gap may include model work, human input or missing records. A shorter turn alone cannot prove a prompt change worked. Compare repeated runs of the same task.',
@@ -229,12 +250,15 @@ function openFiles(files,side=null) {
   nextFile()
 }
 
+function currentSummary() {
+  return repeated ? trialSummary(trialResult,trialField,zh,demo) : comparisonSummary(reportForSlots(),zh,demo)
+}
 function saveSummary() {
-  const report=comparisonSummary(reportForSlots(),zh,demo)
+  const report=currentSummary()
   const href=URL.createObjectURL(new Blob([report],{type:'text/markdown;charset=utf-8'}))
   const link=document.createElement('a')
   link.href=href
-  link.download='waitscope-compare.md'
+  link.download=repeated?'waitscope-repeated.md':'waitscope-compare.md'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(href),10000)
 }
@@ -246,6 +270,12 @@ $('view').addEventListener('click',event=>{
   const btn=event.target.closest('button[data-cmd]')
   if(!btn || btn.disabled) return
   switch(btn.dataset.cmd) {
+    case 'pairs':case 'repeat':
+      repeated=btn.dataset.cmd==='repeat'
+      renderCompare()
+      document.querySelector('[data-cmd="'+btn.dataset.cmd+'"]').focus({preventScroll:true})
+      break
+    case 'trials': calculateTrials(); break
     case 'open':
     case 'replace':
       target=btn.dataset.side==null?null:Number(btn.dataset.side)
@@ -254,11 +284,13 @@ $('view').addEventListener('click',event=>{
       break
     case 'clear': stop(); reset(); announce(l('Logs cleared','已清空日志')); break
     case 'swap':
-      slots.reverse(); renderCompare()
+      slots.reverse()
+      if (!demo) resetTrials()
+      renderCompare()
       document.querySelector('.swap').focus({preventScroll:true})
       announce(l('Swapped A and B','已交换 A 和 B')); break
     case 'pick': pickTurn(Number(btn.dataset.side)); break
-    case 'copy': copyText(comparisonSummary(reportForSlots(),zh,demo),l('Copy comparison','复制对比结果')); break
+    case 'copy': copyText(currentSummary(),l('Copy comparison','复制对比结果')); break
     case 'save': saveSummary(); break
   }
 })

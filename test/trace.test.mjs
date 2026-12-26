@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createReader, limits, readTrace, parseTrace } from '../src/trace.mjs'
 import { measure, shorten } from '../src/measure.mjs'
-import { asJson, summary, timelineSvg } from '../src/present.mjs'
+import { timelineSvg, asJson, summary } from '../src/report.mjs'
 
 const example = name => readFile(new URL('../examples/' + name + '.jsonl',import.meta.url),'utf8')
 const stamp = ms => new Date(Date.UTC(2026,0,1)+ms).toISOString()

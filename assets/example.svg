@@ -25,18 +25,16 @@
 <rect x="677.27" y="217" width="18.2" height="18" rx="0" fill="#778fc3"/>
 <rect x="725.8" y="217" width="66.73" height="18" rx="0" fill="#778fc3"/>
 <rect x="810.73" y="217" width="97.07" height="18" rx="0" fill="#778fc3"/>
-<rect x="677.27" y="217" width="18.2" height="18" rx="0" fill="#ffc468"/>
+<rect x="859.27" y="217" width="48.53" height="18" rx="0" fill="#ffc468"/>
 <text x="1032" y="234" font-size="18" font-weight="650" fill="#142c3c" text-anchor="end">100s</text>
 <text x="46" y="274" font-size="15" font-weight="500" fill="#50657a" text-anchor="start">01</text>
 <text x="90" y="274" font-size="18" font-weight="550" fill="#142c3c" text-anchor="start">Read</text>
 <rect x="228.33" y="258" width="54.6" height="19" rx="4" fill="#08857f"/>
 <text x="1032" y="274" font-size="18" font-weight="500" fill="#142c3c" text-anchor="end">9s</text>
-<rect x="34" y="291" width="1012" height="38" rx="6" fill="#eef3ff"/>
 <text x="46" y="316" font-size="15" font-weight="500" fill="#50657a" text-anchor="start">02</text>
-<text x="90" y="316" font-size="18" font-weight="700" fill="#254dda" text-anchor="start">Shell</text>
+<text x="90" y="316" font-size="18" font-weight="550" fill="#142c3c" text-anchor="start">Shell</text>
 <rect x="307.2" y="300" width="388.27" height="19" rx="4" fill="#2854d9"/>
-<rect x="501.33" y="300" width="194.13" height="19" rx="2" fill="url(#trim)"/>
-<text x="1032" y="316" font-size="18" font-weight="700" fill="#254dda" text-anchor="end">64s</text>
+<text x="1032" y="316" font-size="18" font-weight="500" fill="#142c3c" text-anchor="end">64s</text>
 <text x="46" y="358" font-size="15" font-weight="500" fill="#50657a" text-anchor="start">03</text>
 <text x="90" y="358" font-size="18" font-weight="550" fill="#142c3c" text-anchor="start">Web</text>
 <rect x="367.87" y="342" width="242.67" height="19" rx="4" fill="#048d81"/>
@@ -49,10 +47,12 @@
 <text x="90" y="442" font-size="18" font-weight="550" fill="#142c3c" text-anchor="start">Edit</text>
 <rect x="725.8" y="426" width="66.73" height="19" rx="4" fill="#d6811c"/>
 <text x="1032" y="442" font-size="18" font-weight="500" fill="#142c3c" text-anchor="end">11s</text>
+<rect x="34" y="459" width="1012" height="38" rx="6" fill="#eef3ff"/>
 <text x="46" y="484" font-size="15" font-weight="500" fill="#50657a" text-anchor="start">06</text>
-<text x="90" y="484" font-size="18" font-weight="550" fill="#142c3c" text-anchor="start">Shell</text>
+<text x="90" y="484" font-size="18" font-weight="700" fill="#254dda" text-anchor="start">Shell</text>
 <rect x="810.73" y="468" width="97.07" height="19" rx="4" fill="#2854d9"/>
-<text x="1032" y="484" font-size="18" font-weight="500" fill="#142c3c" text-anchor="end">16s</text>
-<text x="46" y="530" font-size="22" font-weight="700" fill="#254dda" text-anchor="start">Shorten Shell #2 by 50%   /   3s less coverage</text>
+<rect x="859.27" y="468" width="48.53" height="19" rx="2" fill="url(#trim)"/>
+<text x="1032" y="484" font-size="18" font-weight="700" fill="#254dda" text-anchor="end">16s</text>
+<text x="46" y="530" font-size="22" font-weight="700" fill="#254dda" text-anchor="start">Shorten Shell #6 by 50%   /   8s less coverage</text>
 <text x="46" y="565" font-size="16" font-weight="500" fill="#50657a" text-anchor="start">Fixed starts. Actual time saved is unknown.</text>
 <text x="1032" y="565" font-size="16" font-weight="550" fill="#50657a" text-anchor="end">yanyadua.github.io/waitscope</text></g></svg>

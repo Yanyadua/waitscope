@@ -14,6 +14,8 @@ body:
       options:
         - Timing puzzle / 耗时小实验
         - Sample comparison / 示例对比
+        - Single-turn recommendation / 单轮排查建议
+        - Repeated runs / 多轮复测
         - My Codex log / 自己的 Codex 会话
         - My Claude Code log / 自己的 Claude Code 会话
         - Two local runs / 两次本地运行
@@ -26,6 +28,8 @@ body:
       label: How far did you get? / 试到了哪一步？
       options:
         - Found something to investigate / 找到了下一步要查的地方
+        - Tested a suggestion / 按建议做了复测
+        - The suggestion did not fit my task / 建议不适合我的任务
         - Read the timeline but was unsure what to do / 看懂了图，没找到下一步
         - Couldn't interpret the timing / 不清楚数字的含义
         - Couldn't load a file / 文件未能导入

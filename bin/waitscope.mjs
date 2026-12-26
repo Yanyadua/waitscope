@@ -4,7 +4,8 @@ import { resource } from '../src/resources.mjs'
 import { parseArgs } from 'node:util'
 import { readTrace, parseTrace } from '../src/trace.mjs'
 import { defaultTurn, measure } from '../src/measure.mjs'
-import { asJson, summary, timelineSvg, time, stateName } from '../src/present.mjs'
+import { time, stateName } from '../src/present.mjs'
+import { timelineSvg, asJson, summary } from '../src/report.mjs'
 
 const help = `Usage: waitscope [options] <session.jsonl | ->
        waitscope --demo [options]

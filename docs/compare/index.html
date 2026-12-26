@@ -25,18 +25,18 @@ SOFTWARE.
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pmIGLcpAOrVRAqlYbJsgvi+6phEht3CMJkpvbZcg5ho='; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OB/shEePxt1R8MlUauvfRzEUUIsPHn3eXcclvNFmH6Q='; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
-<title>Compare two Codex or Claude Code turns · Waitscope</title>
-<meta name="description" content="Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.">
+<title>Compare Codex or Claude Code turns · Waitscope</title>
+<meta name="description" content="Compare two turns locally or check median waits across repeated runs. See what changed and which steps to investigate.">
 <link rel="canonical" href="https://yanyadua.github.io/waitscope/compare/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%2210%22%20fill%3D%22%23254dda%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2011v9m6.7-4v10m6.6-16v10m6.7-4v10%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Waitscope">
-<meta property="og:title" content="Compare two Codex or Claude Code turns · Waitscope">
-<meta property="og:description" content="Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.">
+<meta property="og:title" content="Compare Codex or Claude Code turns · Waitscope">
+<meta property="og:description" content="Compare two turns locally or check median waits across repeated runs. See what changed and which steps to investigate.">
 <meta property="og:url" content="https://yanyadua.github.io/waitscope/compare/">
 <meta property="og:image" content="https://yanyadua.github.io/waitscope/compare/card.png">
 <meta property="og:image:alt" content="Two synthetic Codex turns compared on the same time scale. Elapsed time falls from 120s to 102s.">
@@ -261,12 +261,65 @@ progress{width:100%;margin-top:20px}
 .result .follow button{margin-left:0}
 @media(max-width:620px){.compareLane strong,.ticks span{overflow-wrap:anywhere}.compareLane .ticks{font-size:10px}}
 @media(max-width:440px){.compareLane .ticks span:nth-child(3),.compareLane .ticks span:nth-child(5){display:none}.compareLane .ticks span:nth-child(4){display:inline}}
+.compareAdvice{background:#eff8f6;border-left:3px solid #088276;padding:12px 17px 7px;border-radius:0 9px 9px 0;margin:0 0 20px;font-size:15px;line-height:1.56}
+.compareAdvice p+p{margin-top:5px;color:#28504d}
+.compareAdvice p b{margin-right:10px;color:#00685f}
+.compareAdvice details{border:0;padding:0;margin-top:3px}
+.compareAdvice summary{color:#00685f;font-size:14px}
+.compareAdvice details table{background:white}
+.compareAdvice details tr:first-child{background:white;font-weight:500}
+.compareAdvice details tr:first-child>*{font-weight:500}
+@media(max-width:640px){.compareAdvice{font-size:13px;padding:10px 11px 5px}.compareAdvice summary{font-size:13px}}
+.compareModes{display:flex;align-items:stretch;padding:4px;border-radius:11px;background:#e5ecf5;gap:3px}
+.compareModes button{color:#475e75;justify-content:center;padding:6px 15px;border-radius:8px;font-size:14px}
+.compareModes [aria-pressed="true"]{background:#fff;color:#2046b7;box-shadow:0 1px 3px #172a471a}
+.groups{background:white;border:1px solid var(--stroke);border-radius:14px;padding:18px 24px 21px;margin-bottom:16px;font-size:15px}
+.groupInputs{margin-top:12px;display:grid;align-items:end;grid-template-columns:1fr 1fr auto;gap:19px}
+.groupInputs label{display:flex;min-width:0;flex-direction:column;font-size:14px;color:var(--muted);gap:6px}
+.groupInputs label b{display:inline-block;margin-right:4px;width:20px;line-height:20px;color:var(--blue);text-align:center;border-radius:5px;background:var(--light)}
+.groupInputs label:nth-child(2) b{color:var(--teal);background:#dcf6f2}
+.groups input,.repeated select{font:inherit;min-width:0;background:#fff;border:1px solid #b6c7d9;border-radius:8px;color:var(--ink);padding:7px 10px}
+.groups input{font-size:16px}
+.groups input:focus{outline:2px solid #7597fe;outline-offset:2px}
+.groups .go{height:41px;justify-content:center}
+.groupError:not(:empty){margin-top:10px;color:#9e391d;font-size:14px}
+.repeated select{font-weight:600;color:#1b4aa4;padding:5px 8px;max-width:100%}
+.repeated .compareAdvice{padding-bottom:12px}
+.trialPlot{margin:20px 0}
+.trialLine{--shade:#355bd7;--tint:#c0cffd;display:grid;grid-template-columns:34px minmax(0,1fr) 105px;gap:18px;align-items:center;margin-top:13px}
+.trialLine:nth-child(2){--shade:#027a73;--tint:#9cded6}
+.trialLine>b{width:32px;line-height:32px;text-align:center;background:var(--light);border-radius:7px;color:var(--shade)}
+.trialLine:nth-child(2)>b{background:#dcf6f2}
+.trialLine span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.trialLine strong{font-size:20px;text-align:right;overflow-wrap:anywhere}
+.trialPlot .note{margin:15px 0 0 52px}
+.range{position:relative;height:13px;background:var(--blank);border-radius:4px;margin-bottom:6px}
+.range>*{position:absolute;top:0;bottom:0;border-radius:4px}
+.range div{background:var(--tint)}
+.range i{background:var(--shade);width:7px;height:7px;top:3px;transform:translateX(-50%)}
+.range b{background:var(--shade);width:4px;transform:translateX(-50%);top:-4px;bottom:-4px;box-shadow:0 0 0 1px #fff}
+.repeated tr:first-child{background:transparent}
+.repeated tr:first-child>*{font-weight:500}
+@media(max-width:680px){
+  .compareModes{order:3;width:100%;margin-top:5px}
+  .compareModes button{flex:1;font-size:13px;padding:7px 4px}
+  .groups{padding:14px 16px;font-size:14px}
+  .groupInputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .groupInputs label,.groups .groupError{font-size:12px}
+  .groupInputs .go{grid-column:1/-1;font-size:14px;height:37px}
+  .trialLine{grid-template-columns:24px minmax(0,1fr) 64px;gap:10px}
+  .trialLine>b{width:24px;line-height:24px;font-size:14px}
+  .trialLine strong{font-size:15px}
+  .trialLine span{font-size:12px}
+  .trialPlot .note{margin-left:0}
+  .compareTools .home{flex-shrink:0}
+}
 </style>
 </head>
 <body>
 <header><div id="nav"></div></header>
 <main id="view">
-  <noscript><h1>Compare two Codex or Claude Code turns · Waitscope</h1><p>Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.</p><p>JavaScript is required for local file analysis. See the examples on GitHub.</p>
+  <noscript><h1>Compare Codex or Claude Code turns · Waitscope</h1><p>Compare two turns locally or check median waits across repeated runs. See what changed and which steps to investigate.</p><p>JavaScript is required for local file analysis. See the examples on GitHub.</p>
     <a href="https://github.com/Yanyadua/waitscope">Waitscope on GitHub</a></noscript>
 </main>
 <input id="file" type="file" accept=".jsonl,.ndjson,.json,.log,application/json,text/plain" hidden>
@@ -274,9 +327,10 @@ progress{width:100%;margin-top:20px}
 <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
 <script>'use strict'
 const START_ZH = null
+const REPEATS = {"version":1,"source":"codex","warnings":{},"turns":[{"ms":60000,"observedMs":60000,"reportedMs":60000,"firstTokenMs":2000,"state":"complete","timing":"events","finalAnswerMs":59000,"warnings":{},"calls":[{"kind":"read","start":4000,"end":8000,"wallMs":null},{"kind":"shell","start":14000,"end":20000,"wallMs":null}]},{"ms":37000,"observedMs":37000,"reportedMs":37000,"firstTokenMs":2000,"state":"complete","timing":"events","finalAnswerMs":36000,"warnings":{},"calls":[{"kind":"read","start":5000,"end":9000,"wallMs":null},{"kind":"shell","start":15000,"end":21000,"wallMs":null}]},{"ms":63000,"observedMs":63000,"reportedMs":63000,"firstTokenMs":2000,"state":"complete","timing":"events","finalAnswerMs":62000,"warnings":{},"calls":[{"kind":"read","start":4000,"end":8000,"wallMs":null},{"kind":"shell","start":14000,"end":21000,"wallMs":null}]},{"ms":36000,"observedMs":36000,"reportedMs":36000,"firstTokenMs":2000,"state":"complete","timing":"events","finalAnswerMs":35000,"warnings":{},"calls":[{"kind":"read","start":3000,"end":7000,"wallMs":null},{"kind":"shell","start":13000,"end":18000,"wallMs":null}]},{"ms":58000,"observedMs":58000,"reportedMs":58000,"firstTokenMs":2000,"state":"complete","timing":"events","finalAnswerMs":57000,"warnings":{},"calls":[{"kind":"read","start":5000,"end":9000,"wallMs":null},{"kind":"shell","start":15000,"end":20000,"wallMs":null}]},{"ms":35000,"observedMs":35000,"reportedMs":35000,"firstTokenMs":2000,"state":"complete","timing":"events","finalAnswerMs":34000,"warnings":{},"calls":[{"kind":"read","start":4000,"end":8000,"wallMs":null},{"kind":"shell","start":14000,"end":21000,"wallMs":null}]}]}
 const PRESETS = [{"version":1,"source":"codex","warnings":{},"turns":[{"ms":120000,"observedMs":120000,"reportedMs":120000,"firstTokenMs":2100,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"read","start":5000,"end":14000,"wallMs":8900},{"kind":"shell","start":18000,"end":82000,"wallMs":62000},{"kind":"web","start":28000,"end":68000,"wallMs":null},{"kind":"mcp","start":39000,"end":79000,"wallMs":39800},{"kind":"write","start":87000,"end":98000,"wallMs":null},{"kind":"shell","start":101000,"end":117000,"wallMs":15900}]},{"ms":41000,"observedMs":41000,"reportedMs":41000,"firstTokenMs":760,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"search","start":2000,"end":5000,"wallMs":null},{"kind":"input","start":9000,"end":31000,"wallMs":null},{"kind":"write","start":33000,"end":37000,"wallMs":null}]},{"ms":46000,"observedMs":20,"reportedMs":46000,"firstTokenMs":1300,"state":"complete","timing":"unplaced","warnings":{"clock":1},"calls":[{"kind":"code","start":null,"end":null,"wallMs":24100}]}]},{"version":1,"source":"codex","warnings":{},"turns":[{"ms":102000,"observedMs":102000,"reportedMs":102000,"firstTokenMs":2000,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"read","start":5000,"end":14000,"wallMs":null},{"kind":"shell","start":18000,"end":82000,"wallMs":null},{"kind":"web","start":28000,"end":68000,"wallMs":null},{"kind":"mcp","start":39000,"end":79000,"wallMs":null},{"kind":"write","start":60000,"end":71000,"wallMs":null},{"kind":"shell","start":73000,"end":97000,"wallMs":null}]}]}]
 const MAX_BYTES = 268435456
-const WORKER = "// The only module that sees transcript records. The output is a closed set of\n// tags, booleans, counts and relative durations. Never propagate a parse error,\n// an absolute time, a call ID, a filename or text from an input record.\nconst limits = Object.freeze({\n  bytes: 256 * 1024 * 1024, lineChars: 16 * 1024 * 1024,\n  records: 500_000, calls: 60_000, turns: 12_000, idChars: 512\n})\nconst maxDuration = 366 * 86_400_000\nconst duration = n => Number.isSafeInteger(n) && n >= 0 && n \u003c= maxDuration ? n : null\nconst validId = s => typeof s === 'string' && s.length > 0 && s.length \u003c= limits.idChars\nconst count = (bag, code, n = 1) => { bag[code] = (bag[code] || 0) + n }\n\nfunction instant(value) {\n  // Require an explicit UTC offset. Never guess the viewer's time zone.\n  if (typeof value !== 'string' || value.length > 48) return null\n  const parts = /^(\\d{4})-(\\d{2})-(\\d{2})T\\d\\d:\\d\\d:\\d\\d(?:\\.[0-9]+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.exec(value)\n  if (!parts || +parts[3] \u003c 1 || +parts[3] > new Date(Date.UTC(+parts[1], +parts[2], 0)).getUTCDate()) return null\n  const n = Date.parse(value)\n  return Number.isFinite(n) ? n : null\n}\n\n// Only stable, generic display names cross the projection boundary. In\n// particular, a private MCP server or tool name must not reach the report.\nconst tools = new Map([\n  ['shell', 'bash shell exec_command shell_command powershell terminal execute_command'],\n  ['read', 'read read_file list_directory ls view_image view'],\n  ['search', 'grep glob grep_files search search_files toolsearch'],\n  ['write', 'edit multiedit write apply_patch notebookedit write_file'],\n  ['web', 'webfetch websearch web_search web_search_call fetch search_query'],\n  ['agent', 'task agent spawn_agent send_input close_agent resume_agent'],\n  ['input', 'askuserquestion request_user_input request_permissions'],\n  ['wait', 'wait wait_agent wait_for_agent write_stdin taskoutput'],\n  ['code', 'exec code_mode'],\n  ['plan', 'update_plan todowrite exitplanmode enterplanmode']\n].flatMap(([kind, names]) => names.split(' ').map(name => [name, kind])))\n\nfunction category(raw) {\n  if (typeof raw !== 'string' || raw.length > 512) return 'other'\n  const name = raw.toLowerCase().replace(/^(functions|collaboration)\\./, '')\n  return name.startsWith('mcp__') ? 'mcp' : tools.get(name) || 'other'\n}\n\n// Codex sometimes emits a separate stopwatch in the tool's response header.\n// It does not establish a start time. Inspect a bounded, anchored prefix only.\n// Never interpret arbitrary tool body text or use a header to move an event.\nfunction headerMs(output) {\n  const value = Array.isArray(output) && output[0]?.type === 'input_text' ? output[0].text : output\n  if (typeof value !== 'string') return null\n  const prefix = value.slice(0, 384).replace(/\\r\\n/g, '\\n')\n  const standard = /^(?:(?:Chunk ID: [a-zA-Z0-9_-]+|Exit code: -?\\d+)\\n)?Wall time: (\\d+(?:\\.\\d+)?) seconds\\n(?=Output:|Process (?:exited|running)|Original token count:|Total output lines:|aborted by user)/\n  const code = /^Script (?:completed|running with cell ID [\\w:.-]+|failed)\\nWall time (\\d+(?:\\.\\d+)?) seconds(?: \\(code-mode [\\d.]+ seconds; overhead -?[\\d.]+ seconds\\))?\\nOutput:/\n  const match = standard.exec(prefix) || code.exec(prefix)\n  return match ? duration(Math.round(Number(match[1]) * 1000)) : null\n}\n\nconst begins = new Set(['task_started', 'turn_started'])\nconst endings = new Set(['task_complete', 'turn_complete', 'turn_aborted'])\nconst invocations = new Set(['function_call', 'custom_tool_call'])\nconst responses = new Set(['function_call_output', 'custom_tool_call_output'])\nconst nativeTools = new Map([\n  ['exec_command_begin', 'shell'], ['patch_apply_begin', 'write'], ['mcp_tool_call_begin', 'mcp']\n])\nconst nativeEnds = new Set(['exec_command_end', 'patch_apply_end', 'mcp_tool_call_end'])\nconst newTrack = () => ({ pending: new Map(), seen: new Set(), pairs: [], warnings: {} })\n\nfunction createReader() {\n  let source = null, turn = null, records = 0, started = 0\n  const warnings = {}, turns = []\n  function select(name) {\n    if (source && source !== name) throw new Error('mixed')\n    source = name\n  }\n  function begin(t, explicit = false, payload = {}) {\n    if (turn) finish(turn.last, turn.explicit ? 'partial' : 'inferred')\n    if (turns.length >= limits.turns) throw new Error('tooManyTurns')\n    turn = {\n      start: t, last: t, explicit, id: validId(payload.turn_id) ? payload.turn_id : null,\n      reportedStart: payload.started_at, main: newTrack(), native: newTrack(), warnings: {}\n    }\n  }\n  function observe(t) {\n    if (!turn) begin(t)\n    if (t \u003c turn.last) count(turn.warnings, 'outOfOrder')\n    turn.last = Math.max(turn.last, t)\n  }\n  function pair(track, id, t, kind = null, wallMs = null) {\n    if (!validId(id)) return count(track.warnings, 'missingId')\n    if (kind !== null) {\n      if (++started > limits.calls) throw new Error('tooManyCalls')\n      if (track.seen.has(id)) {\n        // An ambiguous ID must not be paired with an arbitrary end.\n        track.pending.delete(id)\n        count(track.warnings, 'duplicate')\n        return\n      }\n      track.seen.add(id)\n      track.pending.set(id, { start: t, kind })\n      return\n    }\n    const open = track.pending.get(id)\n    if (!open) return count(track.warnings, 'orphan')\n    track.pending.delete(id)\n    if (open.start > t) return count(track.warnings, 'reversed')\n    track.pairs.push({ ...open, end: t, wallMs })\n  }\n  function finish(t, state, payload = {}) {\n    if (!turn) {\n      if (duration(payload.duration_ms) === null) return count(warnings, 'missingStart')\n      begin(t)\n    }\n    const { start, id, explicit, main, native, warnings: notes } = turn\n    const observedMs = duration(t - start)\n    const reportedMs = duration(payload.duration_ms)\n    const reportedStart = turn.reportedStart ?? payload.started_at\n    const badId = id && validId(payload.turn_id) && payload.turn_id !== id\n    const drift = Number.isInteger(reportedStart) && Math.abs(start - reportedStart * 1000) > 2500\n    const mismatch = reportedMs !== null && (\n      Math.abs(t - start - reportedMs) > Math.max(2000, reportedMs * 0.05) ||\n      (reportedMs >= 100 && t - start \u003c reportedMs / 10)\n    )\n    // Replayed Codex history can have many minutes compressed into a few\n    // milliseconds. Keep its reported total, never invent interval positions.\n    const missingStart = source === 'codex' && !explicit && endings.has(payload.type)\n    if (badId) count(notes, 'turnId')\n    if (drift || mismatch || observedMs === null) count(notes, 'clock')\n    if (missingStart) count(notes, 'missingStart')\n    const conflict = !!(badId || drift || mismatch || observedMs === null || missingStart)\n    const ms = conflict ? (reportedMs ?? observedMs ?? 0) : observedMs\n    const first = duration(payload.time_to_first_token_ms)\n    const firstTokenMs = first !== null && first \u003c= ms ? first : null\n    // Native execution events can be nested inside response items. Never\n    // combine the two tracks. Use the fallback only if no primary pair exists.\n    const track = main.pairs.length || !native.pairs.length ? main : native\n    for (const [key, n] of Object.entries(track.warnings)) count(notes, key, n)\n    if (track.pending.size) count(notes, 'pending', track.pending.size)\n    if (track === native) count(notes, 'fallback')\n    const calls = []\n    for (const pair of track.pairs) {\n      const { kind, wallMs } = pair\n      if (conflict) {\n        calls.push({ kind, start: null, end: null, wallMs })\n        continue\n      }\n      if (pair.start \u003c start || pair.end > t) {\n        count(notes, 'outside')\n        continue\n      }\n      if (pair.end === pair.start) count(notes, 'instant')\n      if (wallMs !== null && wallMs > pair.end - pair.start + 100) count(notes, 'timerLonger')\n      calls.push({ kind, start: pair.start - start, end: pair.end - start, wallMs })\n    }\n    if (!conflict) calls.sort((a, b) => a.start - b.start || b.end - a.end)\n    turns.push({\n      ms, observedMs, reportedMs, firstTokenMs, state, timing: conflict ? 'unplaced' : 'events',\n      warnings: notes, calls\n    })\n    turn = null\n  }\n  function codex(e) {\n    const p = e.payload\n    const k = p?.type\n    const isEvent = e.type === 'event_msg'\n    const relevant = isEvent\n      ? begins.has(k) || endings.has(k) || nativeTools.has(k) || nativeEnds.has(k)\n        || k === 'user_message' || k === 'agent_message'\n      : invocations.has(k) || responses.has(k) || k === 'message'\n    if (!relevant) return\n    select('codex')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (isEvent && begins.has(k)) return begin(t, true, p)\n    if (isEvent && endings.has(k)) return finish(t, k === 'turn_aborted' ? 'aborted' : 'complete', p)\n    // A user message can occur in both tracks. Do not split an explicit\n    // turn, or turn the duplicate prompt in an older rollout into a new turn.\n    const prompt = k === 'user_message' || (k === 'message' && p.role === 'user')\n    if (prompt && !turn?.explicit && (!turn || turn.progress)) return begin(t)\n    // Do not open a turn for the preamble in a rollout.\n    if (!turn && k === 'message' && p.role !== 'assistant' && p.role !== 'user') return\n    observe(t)\n    if (!prompt) turn.progress = true\n    if (invocations.has(k)) pair(turn.main, p.call_id, t, category(p.name))\n    if (responses.has(k)) pair(turn.main, p.call_id, t, null, headerMs(p.output))\n    if (nativeTools.has(k)) pair(turn.native, p.call_id, t, nativeTools.get(k))\n    if (nativeEnds.has(k)) pair(turn.native, p.call_id, t)\n  }\n  function claude(e) {\n    if (e.isSidechain === true || e.isMeta === true || e.isCompactSummary === true) return\n    const end = e.type === 'system' && e.subtype === 'turn_duration'\n    if (!end && (!e.message || (e.type !== 'user' && e.type !== 'assistant'))) return\n    const content = e.message?.content\n    if (!end && !Array.isArray(content) && typeof content !== 'string') return\n    select('claude')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (end) {\n      if (turn) finish(t, 'complete', { duration_ms: e.durationMs })\n      return\n    }\n    const parts = Array.isArray(content) ? content : []\n    const result = parts.some(p => p?.type === 'tool_result')\n    if (e.type === 'user' && !result) return begin(t, true)\n    observe(t)\n    for (const part of parts) {\n      if (part?.type === 'tool_use' && e.type === 'assistant') {\n        pair(turn.main, part.id, t, category(part.name))\n      } else if (part?.type === 'tool_result' && e.type === 'user') {\n        pair(turn.main, part.tool_use_id, t)\n      }\n    }\n  }\n  function line(s) {\n    if (++records > limits.records) throw new Error('tooManyRecords')\n    if (s === null || s.length > limits.lineChars) return count(warnings, 'longLine')\n    if (!s.trim()) return\n    let e\n    try { e = JSON.parse(s) } catch { return count(warnings, 'invalidJson') }\n    if (!e || typeof e !== 'object') return count(warnings, 'invalidJson')\n    if (e.type === 'event_msg' || e.type === 'response_item') codex(e)\n    else claude(e)\n  }\n  function done() {\n    if (turn) finish(turn.last, turn.explicit && source === 'codex' ? 'open' : 'inferred')\n    if (!turns.length) throw new Error('unsupported')\n    return { version: 1, source, warnings, turns }\n  }\n  return { line, done }\n}\n\n// Shared, bounded line reader for File streams in the browser and files/stdin\n// in Node. A giant base64 attachment cannot grow carry without limit.\nasync function readTrace(chunks) {\n  const reader = createReader()\n  const decoder = new TextDecoder()\n  let bytes = 0, carry = '', over = false\n  function append(s) {\n    let start = 0\n    while (start \u003c s.length) {\n      const end = s.indexOf('\\n', start)\n      const until = end \u003c 0 ? s.length : end\n      if (!over) {\n        if (carry.length + until - start > limits.lineChars) {\n          over = true\n          carry = ''\n        } else carry += s.slice(start, until)\n      }\n      if (end \u003c 0) break\n      reader.line(over ? null : carry)\n      start = end + 1\n      carry = ''\n      over = false\n    }\n  }\n  for await (const bytesIn of chunks) {\n    bytes += bytesIn.byteLength\n    if (bytes > limits.bytes) throw new Error('tooLarge')\n    append(decoder.decode(bytesIn, { stream: true }))\n  }\n  append(decoder.decode())\n  if (carry || over) reader.line(over ? null : carry)\n  return reader.done()\n}\n\nconst parseTrace = text => readTrace([new TextEncoder().encode(text)])\n\n\n// Ask for more only after the parser has consumed the previous buffer.\nasync function* bytes(size) {\n  let offset = 0, last = 0\n  while (offset \u003c size) {\n    const buffer = await new Promise(resolve => {\n      self.onmessage = event => resolve(event.data)\n      self.postMessage({ read:offset })\n    })\n    if (!buffer?.byteLength || buffer.byteLength > size - offset) throw new Error('unreadable')\n    yield new Uint8Array(buffer)\n    offset += buffer.byteLength\n    const progress = Math.floor(100 * offset / size)\n    if (progress !== last) self.postMessage({ progress })\n    last = progress\n  }\n}\nself.onmessage = async ({ data }) => {\n  try {\n    const size = data.size\n    if (!Number.isSafeInteger(size) || size \u003c 0) throw new Error('unreadable')\n    if (size > limits.bytes) throw new Error('tooLarge')\n    self.postMessage({ trace:await readTrace(bytes(size)) })\n  } catch (e) {\n    const known = ['unsupported', 'mixed', 'tooLarge', 'tooManyTurns', 'tooManyCalls', 'tooManyRecords']\n    self.postMessage({ error:known.includes(e.message) ? e.message : 'unreadable' })\n  }\n}\n"
+const WORKER = "// The only module that sees transcript records. The output is a closed set of\n// tags, booleans, counts and relative durations. Never propagate a parse error,\n// an absolute time, a call ID, a filename or text from an input record.\nconst limits = Object.freeze({\n  bytes: 256 * 1024 * 1024, lineChars: 16 * 1024 * 1024,\n  records: 500_000, calls: 60_000, turns: 12_000, idChars: 512\n})\nconst maxDuration = 366 * 86_400_000\nconst duration = n => Number.isSafeInteger(n) && n >= 0 && n \u003c= maxDuration ? n : null\nconst validId = s => typeof s === 'string' && s.length > 0 && s.length \u003c= limits.idChars\nconst count = (bag, code, n = 1) => { bag[code] = (bag[code] || 0) + n }\n\nfunction instant(value) {\n  // Require an explicit UTC offset. Never guess the viewer's time zone.\n  if (typeof value !== 'string' || value.length > 48) return null\n  const parts = /^(\\d{4})-(\\d{2})-(\\d{2})T\\d\\d:\\d\\d:\\d\\d(?:\\.[0-9]+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.exec(value)\n  if (!parts || +parts[3] \u003c 1 || +parts[3] > new Date(Date.UTC(+parts[1], +parts[2], 0)).getUTCDate()) return null\n  const n = Date.parse(value)\n  return Number.isFinite(n) ? n : null\n}\n\n// Only stable, generic display names cross the projection boundary. In\n// particular, a private MCP server or tool name must not reach the report.\nconst tools = new Map([\n  ['shell', 'bash shell exec_command shell_command powershell terminal execute_command'],\n  ['read', 'read read_file list_directory ls view_image view'],\n  ['search', 'grep glob grep_files search search_files toolsearch'],\n  ['write', 'edit multiedit write apply_patch notebookedit write_file'],\n  ['web', 'webfetch websearch web_search web_search_call fetch search_query'],\n  ['agent', 'task agent spawn_agent send_input close_agent resume_agent'],\n  ['input', 'askuserquestion request_user_input request_user_input_async request_permissions'],\n  ['wait', 'wait wait_agent wait_for_agent write_stdin taskoutput'],\n  ['code', 'exec code_mode'],\n  ['plan', 'update_plan todowrite exitplanmode enterplanmode']\n].flatMap(([kind, names]) => names.split(' ').map(name => [name, kind])))\n\nfunction category(raw) {\n  if (typeof raw !== 'string' || raw.length > 512) return 'other'\n  const name = raw.toLowerCase().replace(/^(functions|collaboration)\\./, '')\n  return name.startsWith('mcp__') ? 'mcp' : tools.get(name) || 'other'\n}\n\n// Codex sometimes emits a separate stopwatch in the tool's response header.\n// It does not establish a start time. Inspect a bounded, anchored prefix only.\n// Never interpret arbitrary tool body text or use a header to move an event.\nfunction headerMs(output) {\n  const value = Array.isArray(output) && output[0]?.type === 'input_text' ? output[0].text : output\n  if (typeof value !== 'string') return null\n  const prefix = value.slice(0, 384).replace(/\\r\\n/g, '\\n')\n  const standard = /^(?:(?:Chunk ID: [a-zA-Z0-9_-]+|Exit code: -?\\d+)\\n)?Wall time: (\\d+(?:\\.\\d+)?) seconds\\n(?=Output:|Process (?:exited|running)|Original token count:|Total output lines:|aborted by user)/\n  const code = /^Script (?:completed|running with cell ID [\\w:.-]+|failed)\\nWall time (\\d+(?:\\.\\d+)?) seconds(?: \\(code-mode [\\d.]+ seconds; overhead -?[\\d.]+ seconds\\))?\\nOutput:/\n  const match = standard.exec(prefix) || code.exec(prefix)\n  return match ? duration(Math.round(Number(match[1]) * 1000)) : null\n}\n\nconst begins = new Set(['task_started', 'turn_started'])\nconst endings = new Set(['task_complete', 'turn_complete', 'turn_aborted'])\nconst invocations = new Set(['function_call', 'custom_tool_call'])\nconst responses = new Set(['function_call_output', 'custom_tool_call_output'])\nconst nativeTools = new Map([\n  ['exec_command_begin', 'shell'], ['patch_apply_begin', 'write'], ['mcp_tool_call_begin', 'mcp']\n])\nconst nativeEnds = new Set(['exec_command_end', 'patch_apply_end', 'mcp_tool_call_end'])\nconst newTrack = () => ({ pending: new Map(), seen: new Set(), pairs: [], warnings: {} })\n\nfunction createReader() {\n  let source = null, turn = null, records = 0, started = 0\n  const warnings = {}, turns = []\n  function select(name) {\n    if (source && source !== name) throw new Error('mixed')\n    source = name\n  }\n  function begin(t, explicit = false, payload = {}) {\n    if (turn) finish(turn.last, turn.explicit ? 'partial' : 'inferred')\n    if (turns.length >= limits.turns) throw new Error('tooManyTurns')\n    turn = {\n      start: t, last: t, explicit, id: validId(payload.turn_id) ? payload.turn_id : null,\n      reportedStart: payload.started_at, main: newTrack(), native: newTrack(), warnings: {}\n    }\n  }\n  function observe(t) {\n    if (!turn) begin(t)\n    if (t \u003c turn.last) count(turn.warnings, 'outOfOrder')\n    turn.last = Math.max(turn.last, t)\n  }\n  function pair(track, id, t, kind = null, wallMs = null) {\n    if (!validId(id)) return count(track.warnings, 'missingId')\n    if (kind !== null) {\n      if (++started > limits.calls) throw new Error('tooManyCalls')\n      if (track.seen.has(id)) {\n        // An ambiguous ID must not be paired with an arbitrary end.\n        track.pending.delete(id)\n        count(track.warnings, 'duplicate')\n        return\n      }\n      track.seen.add(id)\n      track.pending.set(id, { start: t, kind })\n      return\n    }\n    const open = track.pending.get(id)\n    if (!open) return count(track.warnings, 'orphan')\n    track.pending.delete(id)\n    if (open.start > t) return count(track.warnings, 'reversed')\n    track.pairs.push({ ...open, end: t, wallMs })\n  }\n  function finish(t, state, payload = {}) {\n    if (!turn) {\n      if (duration(payload.duration_ms) === null) return count(warnings, 'missingStart')\n      begin(t)\n    }\n    const { start, id, explicit, main, native, warnings: notes } = turn\n    const observedMs = duration(t - start)\n    const reportedMs = duration(payload.duration_ms)\n    const reportedStart = turn.reportedStart ?? payload.started_at\n    const badId = id && validId(payload.turn_id) && payload.turn_id !== id\n    const drift = Number.isInteger(reportedStart) && Math.abs(start - reportedStart * 1000) > 2500\n    const mismatch = reportedMs !== null && (\n      Math.abs(t - start - reportedMs) > Math.max(2000, reportedMs * 0.05) ||\n      (reportedMs >= 100 && t - start \u003c reportedMs / 10)\n    )\n    // Replayed Codex history can have many minutes compressed into a few\n    // milliseconds. Keep its reported total, never invent interval positions.\n    const missingStart = source === 'codex' && !explicit && endings.has(payload.type)\n    if (badId) count(notes, 'turnId')\n    if (drift || mismatch || observedMs === null) count(notes, 'clock')\n    if (missingStart) count(notes, 'missingStart')\n    const conflict = !!(badId || drift || mismatch || observedMs === null || missingStart)\n    const ms = conflict ? (reportedMs ?? observedMs ?? 0) : observedMs\n    const first = duration(payload.time_to_first_token_ms)\n    const firstTokenMs = first !== null && first \u003c= ms ? first : null\n    // Native execution events can be nested inside response items. Never\n    // combine the two tracks. Use the fallback only if no primary pair exists.\n    const track = main.pairs.length || !native.pairs.length ? main : native\n    for (const [key, n] of Object.entries(track.warnings)) count(notes, key, n)\n    if (track.pending.size) count(notes, 'pending', track.pending.size)\n    if (track === native) count(notes, 'fallback')\n    const calls = []\n    for (const pair of track.pairs) {\n      const { kind, wallMs } = pair\n      if (conflict) {\n        calls.push({ kind, start: null, end: null, wallMs })\n        continue\n      }\n      if (pair.start \u003c start || pair.end > t) {\n        count(notes, 'outside')\n        continue\n      }\n      if (pair.end === pair.start) count(notes, 'instant')\n      if (wallMs !== null && wallMs > pair.end - pair.start + 100) count(notes, 'timerLonger')\n      calls.push({ kind, start: pair.start - start, end: pair.end - start, wallMs })\n    }\n    if (!conflict) calls.sort((a, b) => a.start - b.start || b.end - a.end)\n    // An explicit final-answer event is a timestamp, not a measurement of\n    // model work or the moment at which a user first saw streamed output.\n    const finalMs = duration(turn.finalAt - start)\n    const useFinal = !conflict && state === 'complete' && finalMs !== null &&\n      finalMs \u003c= ms && calls.every(c => c.end \u003c= finalMs)\n    turns.push({\n      ms, observedMs, reportedMs, firstTokenMs, state, timing: conflict ? 'unplaced' : 'events',\n      ...(useFinal ? {finalAnswerMs:finalMs} : {}),\n      warnings: notes, calls\n    })\n    turn = null\n  }\n  function codex(e) {\n    const p = e.payload\n    const k = p?.type\n    const isEvent = e.type === 'event_msg'\n    const relevant = isEvent\n      ? begins.has(k) || endings.has(k) || nativeTools.has(k) || nativeEnds.has(k)\n        || k === 'user_message' || k === 'agent_message'\n      : invocations.has(k) || responses.has(k) || k === 'message'\n    if (!relevant) return\n    select('codex')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (isEvent && begins.has(k)) return begin(t, true, p)\n    if (isEvent && endings.has(k)) return finish(t, k === 'turn_aborted' ? 'aborted' : 'complete', p)\n    // A user message can occur in both tracks. Do not split an explicit\n    // turn, or turn the duplicate prompt in an older rollout into a new turn.\n    const prompt = k === 'user_message' || (k === 'message' && p.role === 'user')\n    if (prompt && !turn?.explicit && (!turn || turn.progress)) return begin(t)\n    // Do not open a turn for the preamble in a rollout.\n    if (!turn && k === 'message' && p.role !== 'assistant' && p.role !== 'user') return\n    observe(t)\n    if (!prompt) turn.progress = true\n    if (p.phase === 'final_answer' &&\n      ((isEvent && k === 'agent_message') || (!isEvent && k === 'message' && p.role === 'assistant'))) {\n      turn.finalAt = Math.min(turn.finalAt ?? t, t)\n    }\n    if (invocations.has(k)) pair(turn.main, p.call_id, t, category(p.name))\n    if (responses.has(k)) pair(turn.main, p.call_id, t, null, headerMs(p.output))\n    if (nativeTools.has(k)) pair(turn.native, p.call_id, t, nativeTools.get(k))\n    if (nativeEnds.has(k)) pair(turn.native, p.call_id, t)\n  }\n  function claude(e) {\n    if (e.isSidechain === true || e.isMeta === true || e.isCompactSummary === true) return\n    const end = e.type === 'system' && e.subtype === 'turn_duration'\n    if (!end && (!e.message || (e.type !== 'user' && e.type !== 'assistant'))) return\n    const content = e.message?.content\n    if (!end && !Array.isArray(content) && typeof content !== 'string') return\n    select('claude')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (end) {\n      if (turn) finish(t, 'complete', { duration_ms: e.durationMs })\n      return\n    }\n    const parts = Array.isArray(content) ? content : []\n    const result = parts.some(p => p?.type === 'tool_result')\n    if (e.type === 'user' && !result) return begin(t, true)\n    observe(t)\n    for (const part of parts) {\n      if (part?.type === 'tool_use' && e.type === 'assistant') {\n        pair(turn.main, part.id, t, category(part.name))\n      } else if (part?.type === 'tool_result' && e.type === 'user') {\n        pair(turn.main, part.tool_use_id, t)\n      }\n    }\n  }\n  function line(s) {\n    if (++records > limits.records) throw new Error('tooManyRecords')\n    if (s === null || s.length > limits.lineChars) return count(warnings, 'longLine')\n    if (!s.trim()) return\n    let e\n    try { e = JSON.parse(s) } catch { return count(warnings, 'invalidJson') }\n    if (!e || typeof e !== 'object') return count(warnings, 'invalidJson')\n    if (e.type === 'event_msg' || e.type === 'response_item') codex(e)\n    else claude(e)\n  }\n  function done() {\n    if (turn) finish(turn.last, turn.explicit && source === 'codex' ? 'open' : 'inferred')\n    if (!turns.length) throw new Error('unsupported')\n    return { version: 1, source, warnings, turns }\n  }\n  return { line, done }\n}\n\n// Shared, bounded line reader for File streams in the browser and files/stdin\n// in Node. A giant base64 attachment cannot grow carry without limit.\nasync function readTrace(chunks) {\n  const reader = createReader()\n  const decoder = new TextDecoder()\n  let bytes = 0, carry = '', over = false\n  function append(s) {\n    let start = 0\n    while (start \u003c s.length) {\n      const end = s.indexOf('\\n', start)\n      const until = end \u003c 0 ? s.length : end\n      if (!over) {\n        if (carry.length + until - start > limits.lineChars) {\n          over = true\n          carry = ''\n        } else carry += s.slice(start, until)\n      }\n      if (end \u003c 0) break\n      reader.line(over ? null : carry)\n      start = end + 1\n      carry = ''\n      over = false\n    }\n  }\n  for await (const bytesIn of chunks) {\n    bytes += bytesIn.byteLength\n    if (bytes > limits.bytes) throw new Error('tooLarge')\n    append(decoder.decode(bytesIn, { stream: true }))\n  }\n  append(decoder.decode())\n  if (carry || over) reader.line(over ? null : carry)\n  return reader.done()\n}\n\nconst parseTrace = text => readTrace([new TextEncoder().encode(text)])\n\n\n// Ask for more only after the parser has consumed the previous buffer.\nasync function* bytes(size) {\n  let offset = 0, last = 0\n  while (offset \u003c size) {\n    const buffer = await new Promise(resolve => {\n      self.onmessage = event => resolve(event.data)\n      self.postMessage({ read:offset })\n    })\n    if (!buffer?.byteLength || buffer.byteLength > size - offset) throw new Error('unreadable')\n    yield new Uint8Array(buffer)\n    offset += buffer.byteLength\n    const progress = Math.floor(100 * offset / size)\n    if (progress !== last) self.postMessage({ progress })\n    last = progress\n  }\n}\nself.onmessage = async ({ data }) => {\n  try {\n    const size = data.size\n    if (!Number.isSafeInteger(size) || size \u003c 0) throw new Error('unreadable')\n    if (size > limits.bytes) throw new Error('tooLarge')\n    self.postMessage({ trace:await readTrace(bytes(size)) })\n  } catch (e) {\n    const known = ['unsupported', 'mixed', 'tooLarge', 'tooManyTurns', 'tooManyCalls', 'tooManyRecords']\n    self.postMessage({ error:known.includes(e.message) ? e.message : 'unreadable' })\n  }\n}\n"
 // Sweep start/end boundaries once. Durations are integer milliseconds. Spans
 // are half-open, so a call ending at the next call's start never overlaps it.
 function measure(turn) {
@@ -370,7 +424,6 @@ function defaultTurn(trace) {
   return index
 }
 
-
 const kinds = {
   shell: ['Shell', '终端', '#2854d9'], read: ['Read', '读取', '#08857f'],
   search: ['Search', '搜索', '#257889'], web: ['Web', '网络', '#048d81'],
@@ -435,145 +488,7 @@ function headline(t, s, zh) {
   return zh ? '调用共计 ' + f(s.sumMs) + '，去重后 ' + f(s.coveredMs) : f(s.sumMs) + ' of calls fit into ' + f(s.coveredMs)
 }
 
-function summary(trace, index, zh = false, selected, percent = 50) {
-  const t = trace.turns[index], s = measure(t), f = n => time(n, zh)
-  const turnNo = trace.number ?? index + 1
-  const out = ['**Waitscope · ' + sourceName(trace.source) + ' · ' + (zh ? '第 ' + turnNo + ' 轮' : 'Turn ' + turnNo) + '**',
-    headline(t, s, zh), '']
-  const row = (en, cn, value) => out.push('- ' + (zh ? cn : en) + ' · **' + value + '**')
-  row('Boundary', '轮次状态', stateName(t.state, zh))
-  row('Event span', '事件跨度', f(t.observedMs))
-  if (t.reportedMs != null) row('Reported duration', '客户端报告时长', f(t.reportedMs))
-  if (t.firstTokenMs != null) row('Reported first token', '首个词元时间', f(t.firstTokenMs))
-  row('Paired calls', '配对调用数', t.calls.length)
-  if (s) {
-    row('Call sum', '调用总和', f(s.sumMs))
-    row('Covered', '调用覆盖', f(s.coveredMs))
-    row('At least two open', '并行时长', f(s.parallelMs))
-    row('No paired call', '无配对调用', f(s.uncoveredMs))
-    row('Peak open calls', '峰值并行数', s.peak)
-    const i = selected ?? longestCall(t)
-    if (i >= 0) {
-      const c = t.calls[i]
-      row(selected == null ? 'Longest call' : 'Selected call', selected == null ? '最长调用' : '所选调用', '#' + (i + 1) + ' ' + kindName(c.kind, zh) + '  ' + f(c.end - c.start))
-      row('Only this call open', '仅此调用覆盖', f(s.solo[i]))
-      if (c.wallMs != null) row('Reported tool timer', '工具自报时长', f(c.wallMs))
-      row('Coverage reduction at ' + percent + '% trim, fixed starts', '起点不变，缩短 ' + percent + '% 后覆盖减少', f(shorten(t, s, i, percent).freedMs))
-    }
-  }
-  if (Object.keys(t.warnings).length || Object.keys(trace.warnings).length) {
-    const counts = [...Object.entries(trace.warnings), ...Object.entries(t.warnings)].map(([k, n]) => k + ' × ' + n)
-    row('Data notes', '数据提示', counts.join(', '))
-  }
-  out.push('', zh ? '调用跨度可能含等待。未覆盖的时间无法直接归因。' : 'Call spans can include waiting. Uncovered time has no inferred cause.')
-  return out.join('\n') + '\n'
-}
-
-function asJson(trace, index) {
-  const turns = trace.turns.flatMap((t, i) => {
-    if (index != null && i !== index) return []
-    const s = measure(t)
-    const stats = s && {
-      sumMs: s.sumMs, coveredMs: s.coveredMs, parallelMs: s.parallelMs,
-      excessMs: s.excessMs, uncoveredMs: s.uncoveredMs, peak: s.peak,
-      soloMs: s.solo, longestGapMs: s.longestGap ? s.longestGap.end - s.longestGap.start : 0
-    }
-    return [{ number: i + 1, ...t, stats }]
-  })
-  return JSON.stringify({ ...trace, turns }, null, 2) + '\n'
-}
-
 const mark = '<rect width="36" height="36" rx="10" fill="#254dda"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M8 11v9m6.7-4v10m6.6-16v10m6.7-4v10"/></g>'
-
-// The same SVG is generated by the browser, CLI, and the README build.
-// All strings below come from fixed labels or numbers in the projection.
-function timelineSvg(trace, index, zh = false, selected, percent = 50) {
-  const t = trace.turns[index], stats = measure(t), f = n => time(n, zh)
-  const pick = (en, cn) => zh ? cn : en
-  const chosen = selected ?? longestCall(t)
-  const focus = stats && chosen >= 0 ? shorten(t, stats, chosen, percent) : null
-  const indices = t.calls.map((_, i) => i)
-  if (indices.length > 10) {
-    indices.sort((a, b) => {
-      const weight = i => i === chosen ? Infinity : t.calls[i].end - t.calls[i].start
-      return weight(b) - weight(a)
-    })
-    indices.length = 10
-    indices.sort((a, b) => a - b)
-  }
-  const rows = stats ? indices.length : 0
-  const maxId = indices.reduce((max, i) => Math.max(max, i + 1), 0)
-  const height = 358 + rows * 42
-  const spans = [], ink = '#142c3c', grey = '#50657a', blue = '#254dda'
-  const rnd = n => Math.round(n * 100) / 100
-  const rect = (x, y, w, h, color, r = 0) => spans.push('<rect x="' + rnd(x) + '" y="' + y + '" width="' + rnd(w) + '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>')
-  const txt = (x, y, str, size, weight = 500, color = ink, align = 'start') => {
-    spans.push('<text x="' + rnd(x) + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '" fill="' + color + '" text-anchor="' + align + '">' + str + '</text>')
-  }
-  const pos = n => 198 + n * 728 / (t.ms || 1)
-  const band = (a, b, y, h, color, r = 0) => {
-    if (b > a) rect(pos(a), y, Math.max(0.7, pos(b) - pos(a)), h, color, r)
-  }
-  rect(0, 0, 1080, height, '#f4f7fc', 18)
-  rect(14, 14, 1052, height - 28, '#fff', 13)
-  spans.push('<g transform="translate(46 38)">' + mark + '</g>')
-  txt(94, 65, 'Waitscope', 26, 750)
-  txt(1032, 63, sourceName(trace.source) + '   /   ' + pick('Turn ', '轮次 ') + (trace.number ?? index + 1) + '   /   ' + stateName(t.state, zh), 18, 550, grey, 'end')
-  const title = headline(t, stats, zh)
-  txt(46, 125, title, title.length > 41 || (zh && title.length > 26) ? 32 : 39, 720)
-  const subtitle = stats ? [
-    f(t.ms) + pick(' elapsed', ' 总时长'),
-    f(stats.parallelMs) + pick(' with overlapping calls', ' 有并行调用'),
-    f(stats.uncoveredMs) + pick(' with no paired call', ' 无配对调用')
-  ] : [pick('Reported duration  ', '报告时长  ') + f(t.reportedMs), pick('Event span  ', '事件跨度  ') + f(t.observedMs)]
-  txt(46, 160, subtitle.join('     /     '), subtitle.join('').length > 74 ? 16 : 19, 500, grey)
-  if (stats) {
-    for (let i = 0; i <= 4; i++) {
-      const n = t.ms * i / 4
-      if (!n && i) continue
-      rect(pos(n), 209, 1, 36 + rows * 42, '#e1e8f1')
-      txt(pos(n), 199, tick(Math.round(n), zh), 15, 500, grey, i === 4 ? 'end' : i === 0 ? 'start' : 'middle')
-    }
-    txt(46, 235, pick('Coverage', '调用覆盖'), 18, 650)
-    rect(198, 217, 728, 18, '#e3eaf2')
-    for (const s of bands(stats.segments, t.ms)) {
-      if (s.count) band(s.start, s.end, 217, 18, s.count > 1 ? 'url(#overlap)' : '#778fc3')
-    }
-    for (const r of bands(focus?.released ?? [], t.ms)) band(r.start, r.end, 217, 18, '#ffc468')
-    txt(1032, 234, f(stats.coveredMs), f(stats.coveredMs).length > 9 ? 13 : 18, 650, ink, 'end')
-    for (const [row, i] of indices.entries()) {
-      const c = t.calls[i], y = 274 + row * 42, on = chosen === i
-      if (on) rect(34, y - 25, 1012, 38, '#eef3ff', 6)
-      txt(46, y, String(i + 1).padStart(2, '0'), 15, 500, grey)
-      txt(maxId > 999 ? 109 : 90, y, kindName(c.kind, zh), maxId > 999 ? 15 : 18, on ? 700 : 550, on ? blue : ink)
-      band(c.start, c.end, y - 16, 19, kinds[c.kind][2], 4)
-      if (on && focus) band(focus.newEnd, c.end, y - 16, 19, 'url(#trim)', 2)
-      txt(1032, y, f(c.end - c.start), f(c.end - c.start).length > 9 ? 13 : 18, on ? 700 : 500, on ? blue : ink, 'end')
-    }
-  } else {
-    txt(46, 219, pick('Timeline withheld. Tool positions are unreliable.', '时间戳不可靠，已停用时间轴。'), 21, 600)
-  }
-  const footer = height - 80
-  if (focus) {
-    const name = kindName(t.calls[chosen].kind, zh) + ' #' + (chosen + 1)
-    const conclusion = zh ? name + ' 缩短 ' + percent + '%，调用覆盖减少 ' + f(focus.freedMs) :
-      'Shorten ' + name + ' by ' + percent + '%   /   ' + f(focus.freedMs) + ' less coverage'
-    txt(46, footer, conclusion, 22, 700, blue)
-  } else {
-    txt(46, footer, pick('No timed call to shorten.', '没有可模拟的计时调用。'), 19, 600, grey)
-  }
-  const flag = (rows < t.calls.length && stats ? pick('Selected rows only. ', '仅显示部分调用。') : '')
-    + (Object.keys(t.warnings).length || Object.keys(trace.warnings).length ? pick('Data notes present. ', '存在数据提示。') : '')
-  const note = focus ? pick('Fixed starts. Actual time saved is unknown.', '起点不变。无法据此预测实际提速。') : pick('Only observed timings are included.', '仅包含可观测的计时。')
-  txt(46, footer + 35, flag + note, flag.length > 25 ? 14 : 16, 500, grey)
-  txt(1032, footer + 35, 'yanyadua.github.io/waitscope', 16, 550, grey, 'end')
-  return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + height + '" viewBox="0 0 1080 ' + height + '" role="img" aria-labelledby="title">' +
-    '<title id="title">Waitscope · ' + title + '</title><defs>' +
-    '<pattern id="overlap" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#233f7a"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#6886bc" stroke-width="2"/></pattern>' +
-    '<pattern id="trim" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#fff" fill-opacity=".74"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#fff" stroke-width="2"/></pattern>' +
-    '</defs><g font-family="Avenir Next,system-ui,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">' +
-    spans.join('\n') + '</g></svg>\n'
-}
 
 const strokes = {
   open: 'M4 18v2h16v-2M12 16V3m-5 5 5-5 5 5',
@@ -664,6 +579,82 @@ async function copyText(text, label) {
 }
 
 
+// The four disjoint totals reconcile to elapsed time. A turn without
+// positive spans has no first/last call, so it has no such partition.
+function phaseTotals(stats) {
+  if (!stats?.coveredMs) return null
+  let beforeMs = 0, betweenMs = 0, afterMs = 0, gaps = 0, largest = null
+  for (const gap of stats.segments) {
+    if (gap.count) continue
+    const length = gap.end - gap.start
+    if (!gap.start) beforeMs = length
+    else if (gap.end === stats.segments.at(-1).end) afterMs = length
+    else {
+      betweenMs += length
+      gaps++
+      if (!largest || length > largest.end-largest.start) largest = gap
+    }
+  }
+  return { beforeMs, coveredMs:stats.coveredMs, betweenMs, afterMs, gaps, largest }
+}
+
+// All half-trims in one pass over the original sweep. Each solo interval
+// can influence only one call. A simultaneous trim of several calls would
+// be a different experiment and cannot be inferred by summing these scores.
+function rankHalves(turn, stats) {
+  if (!stats?.coveredMs) return {best:null, longest:null, ties:0}
+  const rows = turn.calls.map((c,index) => {
+    const spanMs = c.end - c.start
+    return { index, kind:c.kind, spanMs, wallMs:c.wallMs??null, cutMs:Math.round(spanMs/2), freedMs:0 }
+  })
+  for (const seg of stats.segments) {
+    if (seg.only == null) continue
+    const row=rows[seg.only]
+    const from=turn.calls[seg.only].end-row.cutMs
+    row.freedMs+=Math.max(0,seg.end-Math.max(seg.start,from))
+  }
+  const longest = rows[longestCall(turn)]
+  let best = longest, ties = 0
+  for(const row of rows) {
+    if (row.freedMs > best.freedMs) { best=row; ties=1 }
+    else if (row.freedMs === best.freedMs && row.spanMs) ties++
+  }
+  return {best, longest, ties}
+}
+
+const incomplete = ['missingStart','missingId','pending','orphan','reversed','outside','duplicate','outOfOrder']
+function diagnoseTurn(turn, stats, traceNotes={}) {
+  if (!stats) return {type:'clock'}
+  if (turn.state !== 'complete') return {type:'partial'}
+  if (incomplete.some(key=>turn.warnings[key]) ||
+      ['invalidJson','longLine','timestamp'].some(key=>traceNotes[key])) return {type:'quality'}
+  if (!turn.ms) return {type:'instant'}
+  const parts=phaseTotals(stats)
+  if (!parts) return {type:'empty',totalMs:turn.ms,firstTokenMs:turn.firstTokenMs}
+  const {best,longest,ties}=rankHalves(turn,stats)
+  const info = {parts,best,longest,ties,totalMs:turn.ms,uncoveredMs:stats.uncoveredMs}
+  if (stats.uncoveredMs > stats.coveredMs) {
+    const high=Math.max(parts.beforeMs,parts.betweenMs,parts.afterMs)
+    if ([parts.beforeMs,parts.betweenMs,parts.afterMs].filter(x=>x===high).length>1)
+      return {...info,type:'gaps',high}
+    if (parts.afterMs===high) {
+      const start=turn.ms-parts.afterMs
+      const marker=turn.finalAnswerMs
+      const toAnswerMs=Number.isSafeInteger(marker)&&marker>=start&&marker<=turn.ms ? marker-start : null
+      return {...info,type:'after',focus:{start,end:turn.ms},toAnswerMs}
+    }
+    if (parts.beforeMs===high) {
+      const first=turn.firstTokenMs
+      return {...info,type:'before',focus:{start:0,end:high},firstTokenMs:Number.isSafeInteger(first)&&first>=0&&first<=high?first:null}
+    }
+    const {start,end}=parts.largest
+    return {...info,type:'between',focus:{start,end}}
+  }
+  if (!best.freedMs) return {...info,type:'overlap'}
+  return {...info,type:'tool'}
+}
+
+
 // Use only the projection from trace.mjs. Never match calls across logs by
 // name, argument, order or ID. Each side is an independently selected turn.
 const measures = [
@@ -699,7 +690,9 @@ function describeSide(trace, index) {
     pairs:t.calls.length, firstTokenMs:s ? t.firstTokenMs : null,
     longestGapMs:s ? (s.longestGap ? s.longestGap.end-s.longestGap.start : 0) : null
   }
-  return {source:trace.source, number:index+1, state:t.state, notes, values, groups,
+  const parts=phaseTotals(s)
+  const answerDelay=parts&&t.finalAnswerMs!=null?t.finalAnswerMs-(t.ms-parts.afterMs):null
+  return {source:trace.source, number:index+1, state:t.state, notes, values, groups, parts, answerDelay,
     segments:s?.segments ?? null, reportedMs:t.reportedMs, observedMs:t.observedMs}
 }
 
@@ -757,12 +750,90 @@ function comparisonNotes(report,zh) {
   return lines
 }
 
+// A and B use the same exhaustive partition. Compare additive contributions,
+// never category sums (which overlap) or unlike client boundaries.
+const components=[
+  ['beforeMs','Time before the first call','首次调用前'],
+  ['coveredMs','Tool coverage','工具覆盖'],
+  ['betweenMs','Time between calls','调用之间'],
+  ['afterMs','Time after the last result','末次返回后']
+]
+function phaseChanges(report) {
+  const {a,b,status}=report
+  if (status!=='complete'||!a.parts||!b.parts) return []
+  return components.map(([key,en,cn])=>({
+    key,en,cn,left:a.parts[key],right:b.parts[key],change:b.parts[key]-a.parts[key]
+  }))
+}
+
+function explainChanges(report,zh) {
+  const l=(en,cn)=>zh?cn:en
+  const list=phaseChanges(report)
+  if (!list.length) return null
+  const f=ms=>time(Math.abs(ms),zh)
+  const delta=report.delta.elapsedMs
+  const ranked=list.slice().sort((x,y)=>Math.abs(y.change)-Math.abs(x.change))
+  const main=delta===0?ranked[0]:ranked.find(x=>Math.sign(x.change)===Math.sign(delta))
+  if (main.change===0) return {focus:null,
+    why:l('The four duration totals match. The order of calls may still differ.',
+      '四段时长都一样，调用顺序仍可能不同。'),
+    next:l('Compare the individual timelines if the two tasks behaved differently.',
+      '如果两轮体验不同，打开单轮时间轴检查调用顺序。')}
+  const label=x=>l(x.en,x.cn)
+  const moved=x=>l(`${label(x)} ${x.change>0?'rose':'fell'} by ${f(x.change)}`,
+    `${label(x)}${x.change>0?'增加':'减少'} ${f(x.change)}`)
+  const aligned=ranked.filter(r=>r.change*main.change>0)
+  const opposed=ranked.filter(r=>r.change*main.change<0)
+  const join=items=>items.map(moved).join(l('. ','，'))
+  let why=join(aligned)
+  if (opposed.length) {
+    why+=l('. ','，但')+join(opposed)
+    if (!delta) why+=l('. These changes cancel out','，各项变化相互抵消')
+    else if (!zh) why+=delta<0?', offsetting some of the decrease':', offsetting some of the increase'
+  }
+  why+=l('.','。')
+  let next
+  switch (main.key) {
+    case 'beforeMs':
+      next=l('Hold the model and task fixed. Compare context size and the time to first token on repeated runs.',
+        '固定模型和任务，检查两次输入的上下文规模，并复测首个词元时间。');break
+    case 'betweenMs':
+      next=l('Check whether one run added round trips or returned longer intermediate results. Compare its longest internal gap.',
+        '检查是否多了一轮工具往返，或中间返回内容变长。比较两轮调用间最长的空档。');break
+    case 'afterMs': {
+      const {a,b}=report
+      if (a.answerDelay!=null&&b.answerDelay!=null) {
+        const closeA=a.parts.afterMs-a.answerDelay
+        const closeB=b.parts.afterMs-b.answerDelay
+        why+=l(` Last result to final reply record took ${f(a.answerDelay)} → ${f(b.answerDelay)}. From there to completion took ${f(closeA)} → ${f(closeB)}.`,
+          `末次返回到最终回复记录用时 ${f(a.answerDelay)} → ${f(b.answerDelay)}，此后到结束用时 ${f(closeA)} → ${f(closeB)}。`)
+        if (Math.abs(closeB-closeA)>Math.abs(b.answerDelay-a.answerDelay)) {
+          next=l('Most of the change came after the reply record. Check the client’s completion events and repeat under the same conditions.',
+            '变化主要出现在最终回复记录之后。先核对客户端结束流程，再用相同条件复测。')
+          break
+        }
+      }
+      next=l('Keep task and model fixed, vary only the requested reply length and compare this interval over several runs.',
+        '固定任务和模型，只改变要求的答复长度，重复几轮比较末次返回后的时长。');break
+    }
+    default:
+      next=report.delta.sumMs*main.change<0 ?
+        l('Check which calls overlap in the two timelines. Repeat the same task to verify whether the overlap persists.',
+          '两轮的调用总跨度和覆盖变化方向相反。对照哪些调用发生重叠，复测同一任务，看重叠能否稳定出现。') :
+        l('Check the single-turn views for isolated calls and changes in concurrency. Repeat under the same conditions.',
+          '打开单轮时间轴，核对哪些调用独占了时间、哪些改为并行，再用相同条件复测。')
+  }
+  return {focus:main.key,why,next}
+}
+
 // Markdown renders aggregates and generic categories only. Per-call positions,
 // raw spans, arguments and user-controlled names are intentionally excluded.
 function comparisonSummary(report,zh=false,demo=false) {
   const l = (en,cn)=>zh?cn:en
   const {a,b,delta,categories}=report
   const lines = ['## Waitscope · '+comparisonTitle(report,zh),'']
+  const finding=explainChanges(report,zh)
+  if (finding) lines.push(finding.why,'',finding.next,'')
   if (demo) lines.push(l('Synthetic example','合成示例'),'')
   for (const [letter,s] of [['A',a],['B',b]]) {
     lines.push('- '+letter+' · '+sourceName(s.source)+' · '+(zh?'第 '+s.number+' 轮':'Turn '+s.number)+' · '+stateName(s.state,zh))
@@ -773,6 +844,11 @@ function comparisonSummary(report,zh=false,demo=false) {
     lines.push('| '+[l(en,cn),shownValue(k,a.values[k],zh),shownValue(k,b.values[k],zh),
       shownValue(k,delta[k],zh,true)].join(' | ')+' |')
   }
+  const phases=phaseChanges(report)
+  if (phases.length) {
+    lines.push('',l('| Phase | A | B | B − A |','| 阶段 | A | B | B − A |'),'| --- | ---: | ---: | ---: |')
+    for (const r of phases) lines.push('| '+[l(r.en,r.cn),time(r.left,zh),time(r.right,zh),shownValue(r.key,r.change,zh,true)].join(' | ')+' |')
+  }
   if (categories.length) {
     lines.push('',l('| Category | Calls (A → B) | A sum | B sum | B − A |','| 类型 | 次数（A → B） | A 跨度总和 | B 跨度总和 | B − A |'),'| --- | ---: | ---: | ---: | ---: |')
     for (const g of categories) lines.push('| '+[kindName(g.kind,zh),g.first.count+' → '+g.second.count,time(g.first.sumMs,zh),
@@ -781,6 +857,121 @@ function comparisonSummary(report,zh=false,demo=false) {
   lines.push('',l('Each millisecond counts once in coverage. Category sums can overlap. No causal attribution.',
     '覆盖时间按并集合并。各类调用的跨度可能重叠，无法从日志直接判断用时变化的原因。'))
   return lines.join('\n')+'\n'
+}
+
+
+// Group membership is explicit. Only numbers reach the report. Never score a
+// different subset because one of the selected observations was incomplete.
+function turnNumbers(raw, count) {
+  if (typeof raw!=='string'||raw.length>4096) throw new Error('numbers')
+  const selected=new Set()
+  for (const chunk of raw.trim().split(/[,，、\s]+/)) {
+    const match=/^([1-9]\d{0,4})(?:-([1-9]\d{0,4}))?$/.exec(chunk)
+    if (!match) throw new Error('numbers')
+    const lo=Number(match[1]),hi=Number(match[2]??match[1])
+    if (hi<lo||hi>count) throw new Error('numbers')
+    for (let n=lo;n<=hi;n++) {
+      if (selected.has(n)) throw new Error('duplicate')
+      selected.add(n)
+    }
+  }
+  if (selected.size<2) throw new Error('few')
+  return [...selected]
+}
+
+const trialMetrics=[
+  ['elapsedMs','Total time','整轮用时'],
+  ['beforeMs','Before first call','首次调用前'],
+  ['coveredMs','Tool coverage','工具覆盖'],
+  ['betweenMs','Between calls','调用之间'],
+  ['afterMs','After last result','末次返回后']
+]
+
+function distribution(runs,field) {
+  const values=runs.map(t=>t[field]).sort((x,y)=>x-y)
+  const mid=Math.floor(values.length/2)
+  const median=values.length%2?values[mid]:(values[mid-1]+values[mid])/2
+  return {median,min:values[0],max:values.at(-1),values}
+}
+
+function compareTrials(traceA, choicesA, traceB, choicesB) {
+  if (traceA.source!==traceB.source) throw new Error('source')
+  const a=turnNumbers(choicesA,traceA.turns.length)
+  const b=turnNumbers(choicesB,traceB.turns.length)
+  if (traceA===traceB && new Set([...a,...b]).size<a.length+b.length) throw new Error('duplicate')
+  const signatures=new Set()
+  function group(trace,numbers) {
+    if (Object.keys(trace.warnings).length) throw new Error('quality')
+    return numbers.map(n=>{
+      const turn=trace.turns[n-1]
+      if (turn.state!=='complete'||Object.keys(turn.warnings).length) throw new Error('quality')
+      const parts=phaseTotals(measure(turn))
+      if (!parts) throw new Error('quality')
+      const counts=new Map()
+      for (const c of turn.calls) counts.set(c.kind,(counts.get(c.kind)??0)+1)
+      signatures.add(JSON.stringify([...counts].sort()))
+      return {elapsedMs:turn.ms,...parts}
+    })
+  }
+  const groups=[group(traceA,a),group(traceB,b)]
+  // Medians across columns can come from different runs. Do not sum their
+  // differences or claim one explains the change in the median turn.
+  const rows=trialMetrics.map(([key,en,cn])=>{
+    const [left,right]=groups.map(g=>distribution(g,key))
+    return {key,en,cn,left,right,change:right.median-left.median}
+  })
+  return {countA:a.length,countB:b.length,sameTools:signatures.size===1,rows}
+}
+
+function trialFinding(report,key,zh=false) {
+  const l=(en,cn)=>zh?cn:en, f=ms=>time(ms,zh)
+  const row=report.rows.find(x=>x.key===key)
+  if (!row) throw new Error('unknownMetric')
+  const {en,cn,left,right,change}=row
+  const amount=f(Math.abs(change))
+  const title=l(en+' · Median '+(change===0?'unchanged':(change<0?'down ':'up ')+amount),
+    cn+'的中位数'+(change===0?'不变':(change<0?'减少 ':'增加 ')+amount))
+  const clear=right.max<left.min||left.max<right.min
+  let why
+  if (clear) {
+    const [low,high]=change<0?['B','A']:['A','B']
+    const edge=change<0?[right.max,left.min]:[left.max,right.min]
+    why=l(`Every selected ${low} run was shorter on this measure. Its maximum (${f(edge[0])}) is below the ${high} minimum (${f(edge[1])}).`,
+      `所选轮次中，${low} 组每次都更短。${low} 组最长 ${f(edge[0])}，仍短于 ${high} 组最短的 ${f(edge[1])}。`)
+  } else if (left.min===left.max&&right.min===right.max) {
+    why=l('Every selected run has the same value on this measure.','所选轮次在这项指标上完全相同。')
+  } else {
+    const faster=right.values.filter(ms=>ms<left.median).length
+    why=l(`The ranges overlap. ${faster} of ${report.countB} runs in B are below the A median of ${f(left.median)}.`,
+      `两组取值范围有重叠。B 组 ${report.countB} 轮里有 ${faster} 轮低于 A 组的中位数 ${f(left.median)}。`)
+  }
+  let next
+  if (!report.sameTools) next=l('Tool categories or counts differ. Match the work performed before interpreting the change.',
+    '各轮工具类型或次数不同。先确认两组完成的工作相当，再解释差异。')
+  else if (Math.min(report.countA,report.countB)<3) next=l('Only two runs in at least one group. Repeat both conditions before drawing a conclusion.',
+    '至少一组只有两轮。建议在两种条件下各补几轮，再判断是否稳定。')
+  else if (clear) next=l('Tool categories and counts match. Repeat in alternating order with the same model and task to check whether the separation holds.',
+    '每轮的工具类型和次数相同。保持模型和任务一致，交替复测两种条件，检查差异能否再次出现。')
+  else next=l('Keep the task and model fixed and repeat in alternating order. The samples show no consistent separation on this measure.',
+    '现有样本在这项指标上没有完全分开。保持任务和模型不变，交替复测两种条件。')
+  return {title,why,next,clear}
+}
+
+function trialSummary(report,key,zh=false,demo=false) {
+  const l=(en,cn)=>zh?cn:en, f=v=>time(v,zh)
+  const finding=trialFinding(report,key,zh)
+  const out=['## Waitscope · '+finding.title,'']
+  if (demo) out.push(l('Synthetic example','合成示例'),'')
+  out.push(l(`Runs in A / B · ${report.countA} / ${report.countB}`,`轮次数 A / B · ${report.countA} / ${report.countB}`),'',
+    finding.why,'',finding.next,'',
+    l('| Median | A | B | B − A |','| 中位数 | A | B | B − A |'),'| --- | ---: | ---: | ---: |')
+  for (const r of report.rows) {
+    const change=(r.change<0?'−':r.change>0?'+':'')+f(Math.abs(r.change))
+    out.push('| '+[l(r.en,r.cn),f(r.left.median),f(r.right.median),change].join(' | ')+' |')
+  }
+  out.push('',l('Each column reports independent medians. They need not add up. These samples alone cannot establish causation.',
+    '各项单独取中位数，不能直接相加。这些样本无法单独证明因果关系。'))
+  return out.join('\n')+'\n'
 }
 
 // Read a selected File in the document that owns it. Some WebKit contexts
@@ -826,6 +1017,121 @@ function readLocalTrace(file, source, receive) {
   }
 }
 
+// Selections are kept only in this tab. A successful import invalidates both
+// groups, including any active demonstration. No inputs enter a URL.
+let repeated=new URLSearchParams(location.search).get('repeat')==='1'
+let trialChoices,trialResult,trialField='afterMs'
+const trialData=()=>demo?[REPEATS,REPEATS]:[slots[0].trace,(slots[1]??slots[0]).trace]
+function resetTrials() {
+  trialChoices=demo?['1,3,5','2,4,6']:['','']
+  trialResult=null
+  trialField='afterMs'
+}
+function trialSetup() {
+  const traces=trialData()
+  const group=i=>{
+    const count=traces[i].turns.length
+    const where=demo?l('Synthetic log','合成日志'):tag(slots[i]??slots[0])
+    return `<label><span><b>${sides[i]}</b> ${where} · ${count} ${l('turns','轮')}</span>
+      <input id="group${i}" type="text" autocomplete="off" spellcheck="false" maxlength="4096"
+        aria-label="${l('Turn numbers in ','轮次编号 · ')+sides[i]}" placeholder="${l('e.g. ','例如 ')}${i?'2,4,6':'1,3,5'}"></label>`
+  }
+  return `<section class="groups">
+    <p>${l('Pick repeated runs of the same task. Enter at least two turn numbers per group, such as 1,3,5 or 4-6.',
+      '选择同一任务的多次运行。每组输入至少两个轮次编号，例如 1,3,5 或 4-6。')}</p>
+    <div class="groupInputs">${group(0)}${group(1)}
+      <button class="go" data-cmd="trials">${l('Compare groups','比较两组')}</button>
+    </div>
+    <p class="groupError" id="groupError" role="alert"></p>
+  </section>
+  <article class="result repeated" id="trials" aria-live="polite" hidden></article>`
+}
+
+function trialGraph(r) {
+  const scale=Math.max(r.left.max,r.right.max,1)
+  const pct=v=>(100*v/scale).toFixed(5)+'%'
+  const line=(s,i)=>{
+    const points=s.values.length<=60?s.values.map(x=>`<i style="left:${pct(x)}"></i>`).join(''):''
+    const extent=`${f(s.min)} – ${f(s.max)}`
+    return `<div class="trialLine"><b>${sides[i]}</b><div>
+      <span>${s.values.length} ${l('runs','轮')} · ${extent}</span>
+      <div class="range" aria-hidden="true">
+        <div style="left:${pct(s.min)};width:${pct(s.max-s.min)}"></div>${points}<b style="left:${pct(s.median)}"></b>
+      </div></div><strong title="${s.median} ms">${f(s.median)}</strong></div>`
+  }
+  return `<div class="trialPlot">${line(r.left,0)}${line(r.right,1)}
+    <p class="note">${l('Band = observed range. Vertical mark = median. Both scales start at zero.',
+      '色带表示最短到最长，竖线表示中位数。两组共用从零开始的刻度。')}</p></div>`
+}
+function drawTrials() {
+  const pane=$('trials')
+  pane.hidden=!trialResult
+  if (!trialResult) {pane.innerHTML='';return}
+  const report=trialResult
+  const r=report.rows.find(item=>item.key===trialField)
+  const advice=trialFinding(report,trialField,zh)
+  const options=report.rows.map(t=>`<option value="${t.key}" ${t===r?'selected':''}>${l(t.en,t.cn)}</option>`).join('')
+  const rows=report.rows.map(t=>row(l(t.en,t.cn),t.key,t.left.median,t.right.median,t.change)).join('')
+  pane.innerHTML=`<div class="eyeline"><span>${demo?icon('play',14)+l('Synthetic example','合成示例'):icon('lock',15)+l('Local only','仅本机')}</span>
+    <select id="trialMetric" aria-label="${l('Measure to investigate','排查指标')}">${options}</select></div>
+    <h1>${advice.title}</h1>
+    ${trialGraph(r)}
+    <section class="compareAdvice"><p>${advice.why}</p><p><b>${l('Next test','下一步')}</b>${advice.next}</p></section>
+    ${table(l('Median','中位数'),rows)}
+    <p class="note">${l('Each measure has its own median. Medians need not add up. A difference cannot establish a cause.',
+      '每项单独取中位数，各阶段中位数不能直接相加。两组差异无法单独证明因果关系。')}</p>
+    <div class="follow"><button class="go" data-cmd="copy">${icon('copy',16)}${l('Copy results','复制结果')}</button>
+      <button data-cmd="save">${icon('save',16)}${l('Save Markdown','保存 Markdown')}</button>
+      <small>${l('Review timings before sharing.','分享前请检查计时信息。')}</small></div>`
+  $('trialMetric').onchange=()=>{
+    trialField=$('trialMetric').value
+    drawTrials()
+    $('trialMetric').focus({preventScroll:true})
+  }
+}
+function calculateTrials(){
+  const [a,b]=trialData()
+  const error=$('groupError')
+  error.textContent=''
+  trialResult=null
+  try {
+    trialResult=compareTrials(a,trialChoices[0],b,trialChoices[1])
+  } catch (e) {
+    const messages={
+      numbers:l('Check that all turn numbers exist and ranges run from low to high.','请核对轮次编号是否存在，区间需从小到大。'),
+      duplicate:l('A turn may appear only once across both groups.','同一份日志的轮次只能使用一次，不能重复或跨组。'),
+      few:l('Select at least two turns for each group.','每组至少选两轮。'),
+      source:l('Compare runs from the same client.','请选择同一客户端的两组轮次。'),
+      quality:l('Choose completed turns with positive tool coverage and no data warnings. No turns were silently dropped.',
+        '请选取有工具覆盖、无数据警告的完整轮次。有不符合条件的轮次，本次未计算。')
+    }
+    if (!Object.hasOwn(messages,e.message)) throw e
+    error.textContent=messages[e.message]
+  }
+  drawTrials()
+}
+function setupTrials(){
+  for(let i=0;i<2;i++){
+    const el=$('group'+i)
+    el.value=trialChoices[i]
+    el.oninput=()=>{
+      trialChoices[i]=el.value
+      trialResult=null
+      $('groupError').textContent=''
+      drawTrials()
+    }
+    el.onkeydown=event=>{if (event.key==='Enter'&&!event.isComposing) calculateTrials()}
+  }
+  if (!trialResult&&demo&&trialChoices[0]&&trialChoices[1]) calculateTrials()
+  else drawTrials()
+}
+function compareModes() {
+  return `<div class="compareModes" role="group" aria-label="${l('Comparison mode','对比方式')}">
+    <button data-cmd="pairs" aria-pressed="${!repeated}">${l('Two turns','两轮对比')}</button>
+    <button data-cmd="repeat" aria-pressed="${repeated}">${l('Repeated runs','多轮复测')}</button>
+  </div>`
+}
+
 
 // The two selectors reference projected traces, never File objects or filenames.
 // The first personal import always replaces both synthetic sides together.
@@ -837,6 +1143,7 @@ const tag = side => demo ? l('Sample ','样例 ')+side.file : l('File ','文件 
 const reset = () => {
   demo = true
   slots = PRESETS.map((trace,i) => selectedSide(trace,0,i+1))
+  resetTrials()
   renderCompare()
 }
 function replaceFiles(traces, side) {
@@ -851,6 +1158,7 @@ function replaceFiles(traces, side) {
     slots=[selectedSide(one,0,1),one.turns.length>1?selectedSide(one,1,1):null]
   }
   demo=false
+  resetTrials()
   renderCompare()
 }
 
@@ -950,20 +1258,36 @@ function breakdown(report) {
       ${table(l('Span sum','跨度总和'),groups)}</details>`:''}`
 }
 
+function compareAdvice(report) {
+  const finding=explainChanges(report,zh)
+  if (!finding) return ''
+  const rows=phaseChanges(report).map(r=>row(l(r.en,r.cn),r.key,r.left,r.right,r.change)).join('')
+  return `<section class="compareAdvice">
+    <p>${finding.why}</p><p><b>${l('Next test','下一步')}</b>${finding.next}</p>
+    <details><summary>${l('Show the four parts of elapsed time','按四个阶段核对差值')}</summary>
+      ${table(l('Phase','阶段'),rows)}
+      <p class="note">${l('The four differences add up to the change in elapsed time before rounding. Two runs alone cannot establish a cause.',
+      '按毫秒相加，四项差值等于整轮耗时变化。两次运行本身无法证明原因。')}</p>
+    </details></section>`
+}
+
 function findings(report) {
   const {a,b,delta,status}=report
   const labels=[a,b].map((s,i)=>sides[i]+' · '+stateName(s.state,zh)).join('　')
   const changes=l('Change in coverage ','覆盖变化 ')+shownValue('coveredMs',delta.coveredMs,zh,true)+
     l(' and in gaps ','，空档变化 ')+shownValue('uncoveredMs',delta.uncoveredMs,zh,true)
-  const lead=demo && delta.sumMs>0 && delta.coveredMs<0 && delta.uncoveredMs<0 ?
-    l(`The calls add up to ${f(delta.sumMs)} more. After merging overlaps, coverage falls by ${f(-delta.coveredMs)} and gaps shrink by ${f(-delta.uncoveredMs)}.`,
-      `调用跨度相加多了 ${f(delta.sumMs)}。合并重叠后，工具覆盖少了 ${f(-delta.coveredMs)}，空档也少了 ${f(-delta.uncoveredMs)}。`):changes
+  const sum=shownValue('sumMs',delta.sumMs,zh,true)
+  const extra=shownValue('excessMs',delta.excessMs,zh,true)
+  const lead=status==='complete' && delta.sumMs*delta.coveredMs<0 ?
+    l(`Sum of call spans ${sum}. Double counting from overlaps ${extra}. Subtracting the overlaps reverses the trend.`,
+      `调用跨度总和 ${sum}，其中重复计算的时间 ${extra}。扣除重叠后，工具覆盖变化为 ${shownValue('coveredMs',delta.coveredMs,zh,true)}。`):changes
   const notes=comparisonNotes(report,zh)
   return `<div class="eyeline"><span>${demo?icon('play',14)+l('Synthetic example','合成示例'):icon('lock',15)+l('Local only','仅本机')}</span><small>${labels}</small></div>
     <h1>${comparisonTitle(report,zh)}</h1>
     ${notes.length?`<div role="note" class="warning">${notes.join(' ')}</div>`:''}
     ${status!=='unplaced'?`<p class="lead">${lead}</p>${chart(report)}`:
       `<p class="note">${l('Reported totals','客户端报告用时')}　A ${f(a.reportedMs)}　B ${f(b.reportedMs)}</p>`}
+    ${compareAdvice(report)}
     ${breakdown(report)}
     <div class="follow">
       <button class="go" data-cmd="copy">${icon('copy',16)}${l('Copy comparison','复制对比结果')}</button>
@@ -976,23 +1300,24 @@ function reportForSlots() {
   return compareTurns(slots[0].trace,slots[0].index,slots[1].trace,slots[1].index)
 }
 function renderCompare() {
-  document.title=l('Compare turns · Waitscope','对比两轮会话 · Waitscope')
-  navigation(l('Compare · Preview','会话对比 · 预览'),`<button id="help">${l('Help','说明')}</button>`,renderCompare)
+  document.title=repeated?l('Repeated runs · Waitscope','多轮复测 · Waitscope'):l('Compare turns · Waitscope','对比两轮会话 · Waitscope')
+  navigation(l('Compare','会话对比'),`<button id="help">${l('Help','说明')}</button>`,renderCompare)
   $('help').onclick=help
   const complete=slots.every(Boolean)
   $('view').innerHTML=`<div class="compareTools"><button class="go" data-cmd="open">${icon('open')}${l('Open logs','打开日志')}</button>
-    ${demo?`<span>${l('Choose one file with two turns, or two files.','可以打开同一份日志的两轮，或分别选择两份日志。')}</span>`:
-    `<button data-cmd="clear">${icon('close')}${l('Clear logs','清空日志')}</button>`}
+    ${demo?'':`<button data-cmd="clear">${icon('close')}${l('Clear logs','清空日志')}</button>`}
+    ${compareModes()}
     <a class="home" href="${appLink()}" target="_blank" rel="noreferrer">${l('Single turn','单轮分析')}${icon('link',15)}</a></div>
-    <div class="sources">${selector(0)}
+    ${repeated?trialSetup():`<div class="sources">${selector(0)}
       <button class="swap" data-cmd="swap" ${complete?'':'disabled'} aria-label="${l('Swap A and B','交换 A 和 B')}" title="${l('Swap A and B','交换 A 和 B')}">⇄</button>
       ${selector(1)}</div>
     <article class="result">${complete?findings(reportForSlots()):
       `<h2>${l('One turn loaded. Choose a second log.','只读到一轮，请再选一份日志。')}</h2>
-      <button class="go" data-cmd="replace" data-side="1">${l('Open file B','打开文件 B')}</button>`}</article>
+      <button class="go" data-cmd="replace" data-side="1">${l('Open file B','打开文件 B')}</button>`}</article>`}
     <footer><span>${icon('lock',15)}${l('Files stay in this tab. No assumptions about causes.','文件仅在当前标签页处理。用时差异不能直接归因。')}</span>
     ${/^https?:$/.test(location.protocol)?`<a href="./index.html" download="waitscope-compare.html">${l('Save offline app','保存离线版')}</a>`:''}
     ${external(feedback,l('Give feedback','反馈体验'))}</footer>`
+  if (repeated) setupTrials()
 }
 
 function help() {
@@ -1001,6 +1326,8 @@ function help() {
       'Codex 日志通常按日期放在 <code>~/.codex/sessions/</code>，Claude Code 日志按项目放在 <code>~/.claude/projects/</code>。只读取你选中的 JSONL 文件。需要离线使用时，先保存网页，再断网打开日志。'),
     l('Drop one or two JSONL logs. One file selects its first two turns. Two files select the first turn in each. Use the turn menus to compare the same task. Choose A and B yourself. No matching by prompts or call IDs.',
       '拖入一份 JSONL 时默认选择前两轮。拖入两份则分别选择第一轮。用轮次菜单选出相同任务。不会按对话、命令或调用标识自动匹配。'),
+    l('For repeated runs, select at least two complete turns per group. With one file choose disjoint numbers, or use separate files for A and B. Keep the task and model fixed.',
+      '多轮复测时，每组至少选两轮完整记录。一份文件中选择互不重复的编号，或分别导入 A 和 B 的文件。尽量保持模型和任务一致。'),
     l('The clock starts at zero in each row. The change is B minus A. Elapsed time equals tool coverage plus time without a paired call. Coverage equals the sum of spans minus double counting.',
       '每轮从零开始，用同一刻度绘制，变化量按 B 减 A 计算。整轮用时等于调用覆盖加空档，覆盖等于跨度总和减去重复计时。'),
     l('A gap may include model work, human input or missing records. A shorter turn alone cannot prove a prompt change worked. Compare repeated runs of the same task.',
@@ -1056,12 +1383,15 @@ function openFiles(files,side=null) {
   nextFile()
 }
 
+function currentSummary() {
+  return repeated ? trialSummary(trialResult,trialField,zh,demo) : comparisonSummary(reportForSlots(),zh,demo)
+}
 function saveSummary() {
-  const report=comparisonSummary(reportForSlots(),zh,demo)
+  const report=currentSummary()
   const href=URL.createObjectURL(new Blob([report],{type:'text/markdown;charset=utf-8'}))
   const link=document.createElement('a')
   link.href=href
-  link.download='waitscope-compare.md'
+  link.download=repeated?'waitscope-repeated.md':'waitscope-compare.md'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(href),10000)
 }
@@ -1073,6 +1403,12 @@ $('view').addEventListener('click',event=>{
   const btn=event.target.closest('button[data-cmd]')
   if(!btn || btn.disabled) return
   switch(btn.dataset.cmd) {
+    case 'pairs':case 'repeat':
+      repeated=btn.dataset.cmd==='repeat'
+      renderCompare()
+      document.querySelector('[data-cmd="'+btn.dataset.cmd+'"]').focus({preventScroll:true})
+      break
+    case 'trials': calculateTrials(); break
     case 'open':
     case 'replace':
       target=btn.dataset.side==null?null:Number(btn.dataset.side)
@@ -1081,11 +1417,13 @@ $('view').addEventListener('click',event=>{
       break
     case 'clear': stop(); reset(); announce(l('Logs cleared','已清空日志')); break
     case 'swap':
-      slots.reverse(); renderCompare()
+      slots.reverse()
+      if (!demo) resetTrials()
+      renderCompare()
       document.querySelector('.swap').focus({preventScroll:true})
       announce(l('Swapped A and B','已交换 A 和 B')); break
     case 'pick': pickTurn(Number(btn.dataset.side)); break
-    case 'copy': copyText(comparisonSummary(reportForSlots(),zh,demo),l('Copy comparison','复制对比结果')); break
+    case 'copy': copyText(currentSummary(),l('Copy comparison','复制对比结果')); break
     case 'save': saveSummary(); break
   }
 })

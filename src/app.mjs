@@ -1,17 +1,20 @@
 import { measure, longestCall, shorten, defaultTurn } from './measure.mjs'
-import { time, bands, tick, sourceName, headline, kindName, kinds, mark, stateName, summary, timelineSvg } from './present.mjs'
+import { time, bands, tick, sourceName, headline, kindName, kinds, mark, stateName } from './present.mjs'
+import { timelineSvg, summary } from './report.mjs'
 import { icon } from './icons.mjs'
 import { readLocalTrace } from './read-local.mjs'
+import { diagnoseTurn } from './diagnose.mjs'
+import { describeFinding } from './insight.mjs'
 
 // DEMOS, WORKER and MAX_BYTES are compiled into this file by scripts/build.mjs.
 // Only fixed labels, icons and projected numeric measurements enter the DOM.
 const $ = id => document.getElementById(id)
 const options = new URLSearchParams(location.search)
 const shared = JSON.parse($('initial').textContent)
-const launch = options.get('example') === 'claude' ? 'claude' : 'codex'
+const launch = Object.hasOwn(DEMOS,options.get('example')) ? options.get('example') : 'codex'
 let zh = options.has('lang') ? options.get('lang') === 'zh' : (shared?.zh ?? /^zh/i.test(navigator.language))
 let mode = shared ? 'shared' : launch
-let local = null, trace, index, t, stats, selected, cut, rowStart, worker
+let local = null, trace, index, t, stats, decision, selected, cut, rowStart, worker
 let viewRange = 'time'
 const l = (en, cn) => zh ? cn : en
 const f = n => time(n, zh)
@@ -50,7 +53,8 @@ function pickTurn(i) {
   index = i
   t = trace.turns[index]
   stats = measure(t)
-  selected = longestCall(t)
+  decision = diagnoseTurn(t,stats,trace.warnings)
+  selected = decision.best?.index ?? longestCall(t)
   cut = 50
   rowStart = Math.floor(Math.max(0, selected) / perPage) * perPage
   viewRange = 'time'
@@ -62,6 +66,37 @@ function use(which) {
   $('notice').hidden = true
   pickTurn(defaultTurn(trace))
 }
+function analysisView(finding) {
+  const {parts,best,longest,focus,type}=decision
+  const cols = parts?[
+    [l('Before the first call','首次调用前'), parts.beforeMs, 'before'],
+    [l('Covered by calls','调用覆盖'), parts.coveredMs, 'tool'],
+    [l('Between calls','调用之间'), parts.betweenMs, 'between'],
+    [l('After the last result','末次返回后'), parts.afterMs, 'after']
+  ]:[]
+  const which = (type==='overlap'?'tool':type)
+  const legend=cols.map(([name,ms,id])=>`<div class="part ${id===which?'accent':''}"><span>${name}</span><b title="${ms} ms">${f(ms)}</b>
+    <div aria-hidden="true"><i style="width:${left(ms)}%"></i></div></div>`).join('')
+  const selection=i=>`<button data-do="check-call" data-index="${i}">${icon('sliders',15)}${kind(t.calls[i])} #${i+1} · 50%</button>`
+  const button=type==='tool' ? selection(best.index)+(best.index===longest.index?'':selection(longest.index)) : ''
+  const additional=focus?l(`The highlighted gap runs from ${f(focus.start)} to ${f(focus.end)}.`,
+    `时间轴标出的空档从 ${f(focus.start)} 到 ${f(focus.end)}。`):''
+  const basis=parts?l('When gaps exceed coverage, compare time before, between and after calls. Otherwise rank calls by the drop in coverage when halved, one at a time.',
+      '空档超过工具覆盖时，比较首次调用前、调用之间、末次返回后三段总时长。否则按单独减半后覆盖减少量排名。'):''
+  return `<section class="insight" aria-label="${l('Where to investigate','排查建议')}">
+    <p>${finding.why}</p>
+    <div class="verify"><strong>${l('Next test','下一步')}</strong><span>${finding.next}</span></div>
+    ${finding.test?`<div class="verify"><strong>${l('Check','看结果')}</strong><span>${finding.test} ${external('https://yanyadua.github.io/waitscope/compare/?repeat=1&amp;lang='+(zh?'zh':'en'),l('Try with synthetic data','试试多轮复测示例'))}</span></div>`:''}
+    ${parts?`<div class="explainLine">${button}
+      <details id="explain"><summary>${l('Why this recommendation?','判断依据')}</summary>
+        <div class="phaseParts">${legend}</div>
+        ${additional?`<p>${additional}</p>`:''}
+        <p>${basis} ${finding.limit}</p>
+      </details>
+    </div>`:''}
+  </section>`
+}
+
 function render() {
   document.documentElement.lang = zh ? 'zh-CN' : 'en'
   document.title = l('Waitscope · Codex and Claude Code turn profiler', 'Waitscope · Codex 和 Claude Code 耗时分析')
@@ -74,7 +109,7 @@ function render() {
     </div>
     <button class="primary" data-do="open">${icon('open')}${l('Open log', '打开日志')}</button>
   </div>`
-  const modes = {codex: l('Codex demo','Codex 示例'), claude: l('Claude Code demo','Claude Code 示例')}
+  const modes = {codex: l('Codex demo','Codex 示例'), after:l('After the last tool','末次返回后示例'), claude: l('Claude Code demo','Claude Code 示例')}
   if (shared) modes.shared = l('Saved report', '离线报告')
   if (local) modes.local = l('Local ', '本地 ') + sourceName(local.source)
   const selects = Object.entries(modes).map(([value, text]) =>
@@ -99,17 +134,13 @@ function render() {
       <button data-do="save">${icon('save',16)}<span>${l('Save SVG','保存 SVG')}</span></button>
     </div>
   </div>`
-  const description = stats ?
-    (l(`This turn lasted <b>${f(t.ms)}</b>. `, `本轮耗时 <b>${f(t.ms)}</b>。`) +
-      (stats.parallelMs ? l(`Two or more calls were open for <b>${f(stats.parallelMs)}</b>.`,
-        `其中 <b>${f(stats.parallelMs)}</b> 有多个调用重叠。`) :
-        l(`There was no paired call for <b>${f(stats.uncoveredMs)}</b>.`,
-          `其中 <b>${f(stats.uncoveredMs)}</b> 没有配对调用覆盖。`)))
-    : l(`The client reported <b>${f(t.reportedMs)}</b>. The event timestamps span <b>${f(t.observedMs)}</b>.`,
+  const finding=describeFinding(decision,zh,f,k=>kindName(k,zh))
+  const description = stats ? l('Elapsed ','总用时 ')+'<b>'+f(t.ms)+'</b> · '+headline(t,stats,zh) :
+    l(`The client reported <b>${f(t.reportedMs)}</b>. The event timestamps span <b>${f(t.observedMs)}</b>.`,
       `客户端报告时长 <b>${f(t.reportedMs)}</b>。事件时间戳跨度 <b>${f(t.observedMs)}</b>。`)
-  $('instrument').innerHTML = `<div class="intro"><div><h1>${headline(t,stats,zh)}</h1><p>${description}</p></div>
+  $('instrument').innerHTML = `<div class="intro"><div><h1>${finding.title}</h1><p>${description}</p></div>
     <div class="state">${sourceName(trace.source)}<span></span>${stateName(t.state,zh)}</div></div>
-    ${warnings()}${stats ? chart() : conflict()}
+    ${warnings()}${analysisView(finding)}${stats ? chart() : conflict()}
     <div id="detail"></div>
     <div class="facts">${details()}</div>`
   if (stats) drawRows()
@@ -147,16 +178,19 @@ function chart() {
   }
   const cover = bands(stats.segments, t.ms).map(s => !s.count ? '' :
     `<i class="${s.count>1 ? 'overlap' : 'single'}" style="${position(s.start,s.end)}" title="${f(s.start)} – ${f(s.end)} · ×${s.count}"></i>`).join('')
+  const focus=decision.focus
+  const highlight=focus?`<i class="investigate" style="${position(focus.start,focus.end)}" title="${f(focus.start)} – ${f(focus.end)}"></i>`:''
   return `<section class="chart" aria-label="${l('Call timeline', '调用时间轴')}">
     <div class="ruler lane"><div></div><div class="ticks">${ticks.join('')}</div><div class="colname">${viewRange === 'solo' ? l('Solo','独占') : l('Span','跨度')}</div></div>
     <div class="lane union">
       <span class="key">${icon('wave',18)}${l('Coverage','调用覆盖')}</span>
-      <div class="coverage">${cover}<div id="released"></div></div><b>${f(stats.coveredMs)}</b>
+      <div class="coverage">${cover}${highlight}<div id="released"></div></div><b>${f(stats.coveredMs)}</b>
     </div>
     <div id="rows"></div>
     <div class="legend">
       <span><i class="single"></i>${l('One call','单个调用')}</span>
       <span><i class="overlap"></i>${l('Parallel calls','并行调用')}</span>
+      ${focus?`<span><i class="investigate"></i>${l('Check this gap','建议排查')}</span>`:''}
       <span><i class="blank"></i>${l('No paired call','无配对调用')}</span>
       ${t.calls.length>1 ? `<button data-do="order">${icon('plan',15)}${viewRange === 'time' ? l('Sort by solo time','按独占时长排序') : l('Sort by start','按起点排序')}</button>` : ''}
     </div>
@@ -288,6 +322,9 @@ function help() {
     [l('Open one conversation','打开一个会话'),
       l('Choose a .jsonl file or drag it onto this page. A turn ends at its recorded finish or the last observed event. Gaps between turns are excluded.', '选择或拖入一个 .jsonl 文件。每轮止于结束事件或最后一条可用记录，轮次间的空档不计入本轮。')],
     [l('Find your file','常见的文件位置'), '<code>~/.codex/sessions/…/rollout-*.jsonl</code><br><code>~/.claude/projects/…/*.jsonl</code>'],
+    [l('How to read the recommendation','怎样看排查建议'),
+      l('Local rules compare the parts of a turn and simulate cutting each call in half. The teal gap marks where to look. A recorded final reply may come after streaming has started. Repeat one change at a time to test a hypothesis.',
+        '本地规则会比较各段时间，并逐个模拟把调用缩短一半。青绿色空档是建议先查的位置。最终回复写入日志时，流式输出可能已经开始。验证推测时，每次只改一个条件。')],
     [l('Read the ruler','看懂时间轴'),
       l('Each bar runs from a tool call to its matching result. Coverage counts a moment only once. The striped section at the top means at least two calls were open. A gap has no known cause. Call spans can include approval and queue time.', '每根色条从工具发起延伸至结果返回。覆盖时间按并集合并，顶部斜纹表示多个调用同时处于打开状态。空档原因未知。调用跨度可能包含审批和排队。')],
     [l('Select a call and drag','选择调用并拖动滑块'),
@@ -389,6 +426,14 @@ document.addEventListener('click', event => {
     return
   }
   switch (b.dataset.do) {
+    case 'check-call':
+      selected=Number(b.dataset.index)
+      cut=50
+      rowStart=Math.floor(order().indexOf(selected)/perPage)*perPage
+      drawRows()
+      document.querySelector('[data-row="'+selected+'"]').focus({preventScroll:true})
+      $('detail').scrollIntoView({block:'nearest'})
+      break
     case 'overview': overview(); break
     case 'prev': pickTurn(index-1); break
     case 'next': pickTurn(index+1); break

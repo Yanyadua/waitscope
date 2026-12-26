@@ -106,3 +106,56 @@ progress{width:100%;margin-top:20px}
 .result .follow button{margin-left:0}
 @media(max-width:620px){.compareLane strong,.ticks span{overflow-wrap:anywhere}.compareLane .ticks{font-size:10px}}
 @media(max-width:440px){.compareLane .ticks span:nth-child(3),.compareLane .ticks span:nth-child(5){display:none}.compareLane .ticks span:nth-child(4){display:inline}}
+.compareAdvice{background:#eff8f6;border-left:3px solid #088276;padding:12px 17px 7px;border-radius:0 9px 9px 0;margin:0 0 20px;font-size:15px;line-height:1.56}
+.compareAdvice p+p{margin-top:5px;color:#28504d}
+.compareAdvice p b{margin-right:10px;color:#00685f}
+.compareAdvice details{border:0;padding:0;margin-top:3px}
+.compareAdvice summary{color:#00685f;font-size:14px}
+.compareAdvice details table{background:white}
+.compareAdvice details tr:first-child{background:white;font-weight:500}
+.compareAdvice details tr:first-child>*{font-weight:500}
+@media(max-width:640px){.compareAdvice{font-size:13px;padding:10px 11px 5px}.compareAdvice summary{font-size:13px}}
+.compareModes{display:flex;align-items:stretch;padding:4px;border-radius:11px;background:#e5ecf5;gap:3px}
+.compareModes button{color:#475e75;justify-content:center;padding:6px 15px;border-radius:8px;font-size:14px}
+.compareModes [aria-pressed="true"]{background:#fff;color:#2046b7;box-shadow:0 1px 3px #172a471a}
+.groups{background:white;border:1px solid var(--stroke);border-radius:14px;padding:18px 24px 21px;margin-bottom:16px;font-size:15px}
+.groupInputs{margin-top:12px;display:grid;align-items:end;grid-template-columns:1fr 1fr auto;gap:19px}
+.groupInputs label{display:flex;min-width:0;flex-direction:column;font-size:14px;color:var(--muted);gap:6px}
+.groupInputs label b{display:inline-block;margin-right:4px;width:20px;line-height:20px;color:var(--blue);text-align:center;border-radius:5px;background:var(--light)}
+.groupInputs label:nth-child(2) b{color:var(--teal);background:#dcf6f2}
+.groups input,.repeated select{font:inherit;min-width:0;background:#fff;border:1px solid #b6c7d9;border-radius:8px;color:var(--ink);padding:7px 10px}
+.groups input{font-size:16px}
+.groups input:focus{outline:2px solid #7597fe;outline-offset:2px}
+.groups .go{height:41px;justify-content:center}
+.groupError:not(:empty){margin-top:10px;color:#9e391d;font-size:14px}
+.repeated select{font-weight:600;color:#1b4aa4;padding:5px 8px;max-width:100%}
+.repeated .compareAdvice{padding-bottom:12px}
+.trialPlot{margin:20px 0}
+.trialLine{--shade:#355bd7;--tint:#c0cffd;display:grid;grid-template-columns:34px minmax(0,1fr) 105px;gap:18px;align-items:center;margin-top:13px}
+.trialLine:nth-child(2){--shade:#027a73;--tint:#9cded6}
+.trialLine>b{width:32px;line-height:32px;text-align:center;background:var(--light);border-radius:7px;color:var(--shade)}
+.trialLine:nth-child(2)>b{background:#dcf6f2}
+.trialLine span{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+.trialLine strong{font-size:20px;text-align:right;overflow-wrap:anywhere}
+.trialPlot .note{margin:15px 0 0 52px}
+.range{position:relative;height:13px;background:var(--blank);border-radius:4px;margin-bottom:6px}
+.range>*{position:absolute;top:0;bottom:0;border-radius:4px}
+.range div{background:var(--tint)}
+.range i{background:var(--shade);width:7px;height:7px;top:3px;transform:translateX(-50%)}
+.range b{background:var(--shade);width:4px;transform:translateX(-50%);top:-4px;bottom:-4px;box-shadow:0 0 0 1px #fff}
+.repeated tr:first-child{background:transparent}
+.repeated tr:first-child>*{font-weight:500}
+@media(max-width:680px){
+  .compareModes{order:3;width:100%;margin-top:5px}
+  .compareModes button{flex:1;font-size:13px;padding:7px 4px}
+  .groups{padding:14px 16px;font-size:14px}
+  .groupInputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .groupInputs label,.groups .groupError{font-size:12px}
+  .groupInputs .go{grid-column:1/-1;font-size:14px;height:37px}
+  .trialLine{grid-template-columns:24px minmax(0,1fr) 64px;gap:10px}
+  .trialLine>b{width:24px;line-height:24px;font-size:14px}
+  .trialLine strong{font-size:15px}
+  .trialLine span{font-size:12px}
+  .trialPlot .note{margin-left:0}
+  .compareTools .home{flex-shrink:0}
+}

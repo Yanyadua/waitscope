@@ -40,9 +40,31 @@ For call `i` use the half-open interval `[startᵢ, endᵢ)`. Sort two edges per
 
 In the [Codex fixture](examples/codex.jsonl), Shell #2 is open from 18s to 82s. Cutting it in half removes [50s, 82s). Other calls cover [50s, 79s). Only [79s, 82s) becomes uncovered. The observed turn still lasts 120s.
 
+## Choosing what to check
+
+The [decision rules](src/diagnose.mjs) use only projected timing data and generic tool categories. [English and Chinese text](src/insight.mjs) is generated locally with fixed templates. A finding is a proposed investigation. A single run cannot establish what caused a delay.
+
+For a complete turn with positive paired spans, split the observation into four disjoint parts. Ignore zero-length pairs for the split.
+
+```text
+elapsed = before the first call + covered by at least one call
+        + uncovered between calls + after the last result
+```
+
+1. When gaps together exceed coverage, compare the three gap totals. For a leading gap, show the reported time to first token if it falls inside that gap. For internal gaps, sum them and highlight the longest individual one. Tied totals leave the choice open.
+2. For a trailing gap, an explicit Codex `final_answer` marker on an assistant message may split it further. Use the earliest such record only if it falls after or at the end of all paired calls and within a completed turn with consistent clocks. A streamed reply may already be visible by then. If more time follows the record than precedes it, check the completion events first. Otherwise try varying the requested reply length. The suggestion is a testable hypothesis even when the marker is absent.
+3. When coverage is at least half of elapsed time, simulate a 50% trim of each call independently. Rank by the exact decrease in coverage. Give the longest call preference when it ties for first and report the tie. If no single cut changes coverage, check the overlapping group. Each solo segment belongs to exactly one call. Scoring every candidate takes one pass over the segments after the boundary sort.
+4. For a selected shell or code call, check any separate tool timer. When it accounts for less than half the span, the suggestion starts with the timer's scope. A longer timer calls for checking the clocks. For an input wait, keep approval steps intact.
+
+The half-duration and majority thresholds are simple priorities for a first check. They do not model scheduling or assign a probability to a cause. The manual slider is a separate scenario and never changes the original evidence.
+
+For the [late-gap example](examples/after.jsonl), the four parts are 4s + 10s + 6s + 40s. The final reply record is 38s into the 40s gap. Even if the longest call were halved, coverage would change by just 3s. A useful follow-up holds the task and model fixed, varies only requested answer length and compares the median trailing gap across several runs with similar tool activity.
+
+An unplaced clock, an unfinished turn, missing or disordered pairs, or skipped invalid input records suppress the priority ranking. Without positive spans the first and last call boundaries are undefined. The app can still show available measurements.
+
 ## Comparing two turns
 
-The [comparison preview](https://yanyadua.github.io/waitscope/compare/?lang=en) accepts two selected turns. Each file is parsed independently with the rules above. One file selects turns 1 and 2 if both exist. Two files select turn 1 in each, in the order supplied by your browser. Use the selectors and swap button to set A and B. Choose runs of the same task yourself. The program never matches prompts, IDs or tool arguments.
+The [comparison page](https://yanyadua.github.io/waitscope/compare/?lang=en) accepts two selected turns. Each file is parsed independently with the rules above. One file selects turns 1 and 2 if both exist. Two files select turn 1 in each, in the order supplied by your browser. Use the selectors and swap button to set A and B. Choose runs of the same task yourself. The program never matches prompts, IDs or tool arguments.
 
 Each row starts at its own zero and uses the same time scale. The signed change is **B − A**, computed in milliseconds before display rounding. The identity below holds whenever both timelines can be placed.
 
@@ -55,9 +77,21 @@ elapsed = coverage + uncovered
 
 In the synthetic [A](examples/codex.jsonl) and [B](examples/compare.jsonl) turns, the sums go from 180s to 188s. Double counting goes from 80s to 100s, and gaps from 20s to 14s. So the elapsed change is 8s − 20s − 6s = −18s. **Parallel time** rises only 3s. It cannot replace double counting in the equation because three or more simultaneous calls each add extra copies.
 
-Category rows sum spans, including simultaneous calls. An absent category contributes zero. The displayed counts refer to paired events. The preview shows a dash for an unavailable measurement. It suppresses all differences when timestamps conflict and flags incomplete turns, mixed clients or other data notes. The result describes two observations. To evaluate a change, repeat comparable tasks under similar conditions.
+The same change can be traced to the four disjoint parts. The time to the first call is unchanged, coverage falls 12s, internal gaps shrink 8s and the trailing gap grows 2s. The explanation starts with the largest change in the direction of the total and shows what offset it. When the total stays flat, it checks for movements that cancel out. This explanation requires two distinct, complete turns from the same client, positive coverage on both sides and no data warnings.
+
+Category rows sum spans, including simultaneous calls. An absent category contributes zero. The displayed counts refer to paired events. The comparison shows a dash for an unavailable measurement. It suppresses all differences when timestamps conflict and flags incomplete turns, mixed clients or other data notes. The result describes two observations. To evaluate a change, repeat comparable tasks under similar conditions.
 
 The comparison Markdown includes aggregate durations, counts by generic tool category, source families, turn numbers and quality notes. It includes no call-level timestamps or raw names. Check the report before sharing. The downloadable comparison app contains only the built-in examples. Importing a new pair replaces the previous pair only after both files parse successfully.
+
+## Comparing repeated runs
+
+The [repeated runs view](https://yanyadua.github.io/waitscope/compare/?repeat=1&lang=en) compares groups chosen by the user. Choose runs with the same task and model. With one file, use disjoint groups like `1,3,5` and `2,4,6`. With two files, A and B each use the turn numbers in the corresponding file. An inclusive range like `1-4` selects four turns. Avoid selecting copies of the same observations from different files. Waitscope does not identify sessions across files.
+
+Each group needs at least two turns. For useful experiments, repeat each condition several times in alternating order. A warning, unfinished observation, missing timeline or absent positive coverage prevents calculation for the entire selection. No run is silently removed. The comparison checks generic tool categories and counts. Those cannot verify task, model, parameters, or whether a change was the only difference.
+
+For each measure, sort the values in each group and take the middle value, averaging the middle two for an even count. Report the difference between the medians of B and A. The range covers the smallest to largest **observed** values. It is not a confidence interval. If the ranges overlap, count how many B observations are strictly below the median of A. If they separate, compare the nearest two ends. The observations cannot establish causation or predict future runs. The median of a sum can differ from the sum of the medians, so the four median differences need not reconcile to the median change in total time.
+
+The [synthetic repeated-run log](examples/repeat.jsonl) contains six independent observations. Its A and B groups have trailing gaps of 38–42s and 14–18s, with medians of 40s and 16s. The tool coverage median is 10s in both. Copying or saving this view includes the aggregate findings and medians, without the entered selections.
 
 ## Output and limits
 
@@ -70,6 +104,11 @@ The comparison Markdown includes aggregate durations, counts by generic tool cat
 | `ms`, `observedMs`, `reportedMs`, `firstTokenMs` | Display duration, event span and optional client clocks in milliseconds. Check `timing` first. An unavailable clock may be null. |
 | `calls[]` | Generic `kind`, relative `start` and `end` in milliseconds, optional `wallMs` |
 | `stats` | Counts and durations above, peak opens and longest gap length. `soloMs` aligns to the calls array. |
+| `finalAnswerMs` | Optional time of an explicit final reply record relative to the start of the turn. |
+| `analysis.focus` | Priority (`before`, `between`, `after`, `gaps`, `tool` or `overlap`), or why ranking was withheld (`clock`, `partial`, `quality`, `empty` or `instant`). |
+| `analysis.beforeMs`, `betweenMs`, `afterMs` | Uncovered durations when a four-part comparison is possible. Add `stats.coveredMs` to recover elapsed time. |
+| `analysis.callNumber`, `halfTrimReductionMs` | For a tool recommendation, the 1-based call number and the change in coverage in the fixed-start scenario. |
+| `analysis.lastResultToFinalMs` | For a trailing-gap finding with an explicit reply marker, the delay from last result to that marker. |
 | `turns[].warnings` | Per-turn diagnostic counts. The overview indicates turns that need attention. |
 
 The parser accepts at most 256 MiB per file, 500,000 lines, 60,000 call starts including native fallback events, and 12,000 turns. Lines longer than 16 Mi UTF-16 code units are skipped. IDs are limited to 512 code units. Only durations up to 366 days are accepted. Use a smaller excerpt with full turn boundaries when needed.

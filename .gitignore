@@ -12,6 +12,8 @@ coverage/
 dist/
 !src/shell.html
 !examples/compare.jsonl
+!examples/after.jsonl
+!examples/repeat.jsonl
 !docs/compare/index.html
 !docs/try/index.html
 !docs/try/zh/index.html

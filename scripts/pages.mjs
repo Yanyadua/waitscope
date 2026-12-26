@@ -19,8 +19,8 @@ const paths = [
   },
   {
     path:'compare/', locale:'en', quiz:false,
-    title:'Compare two Codex or Claude Code turns · Waitscope',
-    description:'Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.',
+    title:'Compare Codex or Claude Code turns · Waitscope',
+    description:'Compare two turns locally or check median waits across repeated runs. See what changed and which steps to investigate.',
     fallback:'JavaScript is required for local file analysis. See the examples on GitHub.',
     alt:'Two synthetic Codex turns compared on the same time scale. Elapsed time falls from 120s to 102s.'
   }
@@ -39,10 +39,11 @@ export async function buildPages({read,output,bundle,worker,samples,maxBytes,fav
       "'use strict'",
       'const START_ZH = ' + (page.quiz ? page.locale !== 'en' : 'null'),
       page.quiz ? 'const FIRST = ' + encode(samples.codex.turns[0]) :
+        'const REPEATS = ' + encode(await parseTrace(await read('examples/repeat.jsonl'))) + '\n' +
         'const PRESETS = ' + encode([samples.codex,await parseTrace(await read('examples/compare.jsonl'))]) +
         '\nconst MAX_BYTES = ' + maxBytes + '\nconst WORKER = ' + encode(worker),
       common,
-      await bundle(page.quiz ? ['try'] : ['compare','read-local','compare-ui'])
+      await bundle(page.quiz ? ['try'] : ['diagnose','compare','repeat','read-local','repeat-ui','compare-ui'])
     ].join('\n')
     if (/<\/script/i.test(script)) throw new Error('Invalid script ending')
     const values = {
