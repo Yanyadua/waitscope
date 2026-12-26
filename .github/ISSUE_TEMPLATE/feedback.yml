@@ -1,0 +1,41 @@
+name: Share a trial result · 反馈体验
+description: What did you try and what would you check next? No logs needed. / 只说现象，请勿上传真实日志。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Please leave out logs, screenshots, prompts, commands, paths, account identifiers and credentials. If a parser bug needs a fixture, use the format issue template with invented data.
+
+        这是公开反馈。请勿提供真实日志、截图、对话、命令、路径、账号或密钥。解析错误请用另一份模板和合成数据复现。
+  - type: dropdown
+    id: source
+    attributes:
+      label: What did you try? / 试用了什么？
+      options:
+        - Timing puzzle / 耗时小实验
+        - Sample comparison / 示例对比
+        - My Codex log / 自己的 Codex 会话
+        - My Claude Code log / 自己的 Claude Code 会话
+        - Two local runs / 两次本地运行
+        - Other / 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: How far did you get? / 试到了哪一步？
+      options:
+        - Found something to investigate / 找到了下一步要查的地方
+        - Read the timeline but was unsure what to do / 看懂了图，没找到下一步
+        - Couldn't interpret the timing / 不清楚数字的含义
+        - Couldn't load a file / 文件未能导入
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: next
+    attributes:
+      label: What will you check next, or where did you get stuck? / 下一步准备查什么，或卡在哪里？
+      description: One sentence is enough. Keep it general. / 一句话即可，注意隐私。
+    validations:
+      required: true

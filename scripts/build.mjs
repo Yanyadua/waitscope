@@ -1,3 +1,4 @@
+import { buildPages } from './pages.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { limits, parseTrace } from '../src/trace.mjs'
@@ -45,7 +46,8 @@ const page = (await read('src/shell.html'))
   .replace('__APP__', () => script)
 await output('docs/index.html', page)
 await output('assets/example.svg', timelineSvg(samples.codex, 0))
-console.log(checking ? 'Built files match source.' : 'Built docs/index.html and assets/example.svg.')
+await buildPages({read,output,bundle,worker,samples,maxBytes:limits.bytes,favicon,root,checking})
+console.log(checking ? 'Built files match source.' : 'Built the profiler, timing puzzle, comparison preview and README diagram.')
 
 
 if (process.argv.includes('--dist')) {

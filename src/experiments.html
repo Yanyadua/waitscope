@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__DIGEST__'; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>__TITLE__</title>
+<meta name="description" content="__DESCRIPTION__">
+<link rel="canonical" href="__URL__">
+<link rel="icon" href="data:image/svg+xml,__MARK__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waitscope">
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESCRIPTION__">
+<meta property="og:url" content="__URL__">
+<meta property="og:image" content="__IMAGE__">
+<meta property="og:image:alt" content="__ALT__">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="__IMAGE__">
+<style>__CSS__</style>
+</head>
+<body>
+<header><div id="nav"></div></header>
+<main id="view">
+  <noscript><h1>__TITLE__</h1><p>__DESCRIPTION__</p><p>__FALLBACK__</p>
+    <a href="https://github.com/Yanyadua/waitscope">Waitscope on GitHub</a></noscript>
+</main>
+<input id="file" type="file" accept=".jsonl,.ndjson,.json,.log,application/json,text/plain" hidden>
+<div id="message" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<script>__JS__</script>
+</body>
+</html>

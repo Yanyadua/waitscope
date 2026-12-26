@@ -4,7 +4,9 @@
 
 **[打开中文演示](https://yanyadua.github.io/waitscope/?lang=zh)** · [下载离线网页](https://github.com/Yanyadua/waitscope/releases/latest/download/waitscope.html) · [下载命令行版](https://github.com/Yanyadua/waitscope/releases/latest/download/waitscope.mjs) · [English](README.md)
 
-**如果只能把一个工具提速一倍，你会选哪个？** 这轮任务用了 120 秒，六个调用加起来却有 180 秒。把重叠区间合并后，调用实际覆盖了 100 秒。
+**[64 秒还是 16 秒？做个小实验](https://yanyadua.github.io/waitscope/try/zh/)** · [对比两轮会话（预览）](https://yanyadua.github.io/waitscope/compare/?lang=zh)
+
+这轮任务用了 120 秒，六个调用加起来却有 180 秒。把重叠区间合并后，调用实际覆盖了 100 秒。如果只能把一次调用缩短一半，选哪条能空出更多时间？
 
 [![合成示例，终端 2 的后半段有 29 秒与其他调用重叠，真正空出来的只有最后 3 秒](assets/example.svg)](https://yanyadua.github.io/waitscope/?lang=zh)
 
@@ -16,6 +18,14 @@
 | 终端 #6 | 16 秒 | 8 秒 | 0 秒 | **8 秒** |
 
 这个例子里，较短的调用反而值得先看。模拟时固定所有调用的起点。真实提速还取决于调用之间的依赖和调度，不能把覆盖减少量直接当成节省的时间。
+
+## 改完之后，这一轮快了吗？
+
+打开[会话对比预览](https://yanyadua.github.io/waitscope/compare/?lang=zh)。在合成示例里，B 轮的调用跨度加起来**多了 8 秒**，整轮用时却**少了 18 秒**。合并重叠后，工具覆盖少了 12 秒，空档也少了 6 秒。
+
+可以从一份 JSONL 日志中选两轮，也可以一次选择两份文件。建议挑选相同任务的两次运行。两条时间轴都从零开始，使用同一刻度。**B − A** 表示观测到的差值。时间戳冲突时不计算差值，轮次不完整时会提示。点击对比页底部的「保存离线版」可单独下载预览版，v0.1.0 发行包保持不变。
+
+[你下一步准备排查什么？](https://github.com/Yanyadua/waitscope/issues/new?template=feedback.yml) 一句话就好，请勿附上真实日志。
 
 ## 分析自己的会话
 
@@ -68,6 +78,6 @@ npm run check
 npm run dist
 ```
 
-`npm run build` 重新生成网页和 README 图表。`npm run check` 会校验构建结果并运行测试，其中包括 1,000 组使用逐毫秒枚举核对的随机时间轴。`npm run dist` 额外生成两个独立发布文件。
+`npm run build` 重新生成主页面、小实验、对比预览和 README 图表。`npm run check` 会校验构建结果并运行测试，其中包括 1,000 组随机时间轴和 500 对合成轮次。`npm run dist` 额外生成单轮版网页和命令行文件。对比预览可直接打开 `docs/compare/index.html`。
 
 [格式、算法与限制](METHOD.md) · [MIT 许可证](LICENSE) · [Yanyadua](https://github.com/Yanyadua)

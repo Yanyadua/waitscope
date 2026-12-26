@@ -4,7 +4,9 @@ See which tool calls overlapped in a **Codex** or **Claude Code** turn. Open one
 
 **[Try the demo](https://yanyadua.github.io/waitscope/?lang=en)** · [Download offline HTML](https://github.com/Yanyadua/waitscope/releases/latest/download/waitscope.html) · [Download CLI](https://github.com/Yanyadua/waitscope/releases/latest/download/waitscope.mjs) · [简体中文](README.zh-CN.md)
 
-**Which call would you optimize first?** In this two-minute example, six calls add up to 180 seconds. They cover only 100 seconds on the clock.
+**[64s or 16s? Try the timing puzzle](https://yanyadua.github.io/waitscope/try/)** · [Compare two turns (preview)](https://yanyadua.github.io/waitscope/compare/?lang=en)
+
+In this two-minute example, six calls add up to 180 seconds. They cover only 100 seconds on the clock. If you could halve one call, which would change coverage more?
 
 [![A 120-second Codex turn. The last 32 seconds of Shell 2 overlap other calls for 29 seconds. Only the final 3 seconds are uncovered by the cut.](assets/example.svg)](https://yanyadua.github.io/waitscope/?lang=en)
 
@@ -16,6 +18,14 @@ Try two clicks in the [synthetic example](examples/codex.jsonl). Leave the slide
 | Shell #6 | 16s | 8s | 0s | **8s** |
 
 The shorter call exposes more time. Waitscope keeps every start fixed, so this comparison tells you where to investigate. Real speedups also depend on scheduling and dependencies.
+
+## Did a change make the next run faster?
+
+[Compare two turns in your browser](https://yanyadua.github.io/waitscope/compare/?lang=en). In the synthetic example, call spans add up to **8s more** in run B, yet the turn ends **18s earlier**. After merging overlaps, coverage drops by 12s and gaps shrink by 6s.
+
+Open one JSONL file and pick two turns, or select two files together. Choose runs of the same task. Both timelines start at zero and use the same scale. **B − A** is the observed change. The preview withholds differences for conflicting timestamps and flags incomplete turns. Use **Save offline app** on the comparison page to download it separately from v0.1.0.
+
+[What would you investigate next?](https://github.com/Yanyadua/waitscope/issues/new?template=feedback.yml) One sentence is enough. Please keep your logs private.
 
 ## Open a log
 
@@ -70,6 +80,6 @@ npm run check
 npm run dist
 ```
 
-`npm run build` regenerates the web app and README diagram. `npm run check` checks those files and runs the tests, including 1,000 randomly generated interval sets against a millisecond oracle. `npm run dist` also writes both standalone files to `dist/`. No install step.
+`npm run build` regenerates the web app, puzzle, comparison preview and README diagram. `npm run check` checks the output and runs tests, including 1,000 random interval sets and 500 pairs of turns. `npm run dist` also writes the single-turn HTML and CLI to `dist/`. The comparison page is self-contained at `docs/compare/index.html`. No install step.
 
 Contributions that improve format support are welcome. Please include a tiny **synthetic** fixture and an expected measurement. [MIT](LICENSE) · Independent project by [Yanyadua](https://github.com/Yanyadua).

@@ -11,3 +11,8 @@ coverage/
 *.tgz
 dist/
 !src/shell.html
+!examples/compare.jsonl
+!docs/compare/index.html
+!docs/try/index.html
+!docs/try/zh/index.html
+!src/experiments.html

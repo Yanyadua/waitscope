@@ -40,6 +40,25 @@ For call `i` use the half-open interval `[startᵢ, endᵢ)`. Sort two edges per
 
 In the [Codex fixture](examples/codex.jsonl), Shell #2 is open from 18s to 82s. Cutting it in half removes [50s, 82s). Other calls cover [50s, 79s). Only [79s, 82s) becomes uncovered. The observed turn still lasts 120s.
 
+## Comparing two turns
+
+The [comparison preview](https://yanyadua.github.io/waitscope/compare/?lang=en) accepts two selected turns. Each file is parsed independently with the rules above. One file selects turns 1 and 2 if both exist. Two files select turn 1 in each, in the order supplied by your browser. Use the selectors and swap button to set A and B. Choose runs of the same task yourself. The program never matches prompts, IDs or tool arguments.
+
+Each row starts at its own zero and uses the same time scale. The signed change is **B − A**, computed in milliseconds before display rounding. The identity below holds whenever both timelines can be placed.
+
+```text
+elapsed = coverage + uncovered
+        = sum of call spans − double counting + uncovered
+
+Δelapsed = Δsum − Δdouble counting + Δuncovered
+```
+
+In the synthetic [A](examples/codex.jsonl) and [B](examples/compare.jsonl) turns, the sums go from 180s to 188s. Double counting goes from 80s to 100s, and gaps from 20s to 14s. So the elapsed change is 8s − 20s − 6s = −18s. **Parallel time** rises only 3s. It cannot replace double counting in the equation because three or more simultaneous calls each add extra copies.
+
+Category rows sum spans, including simultaneous calls. An absent category contributes zero. The displayed counts refer to paired events. The preview shows a dash for an unavailable measurement. It suppresses all differences when timestamps conflict and flags incomplete turns, mixed clients or other data notes. The result describes two observations. To evaluate a change, repeat comparable tasks under similar conditions.
+
+The comparison Markdown contains only aggregate durations, generic tool categories, source families, turn numbers and quality notes. It includes no call-level timestamps or raw names. Check the report before sharing. The downloadable comparison app contains only the built-in examples. Importing a new pair replaces the previous pair only after both files parse successfully.
+
 ## Output and limits
 
 `node bin/waitscope.mjs --demo --json` is an executable example of schema version 1.

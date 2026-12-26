@@ -1,0 +1,14 @@
+{"timestamp":"2026-01-02T00:00:00.000Z","type":"event_msg","payload":{"type":"task_started","turn_id":"sample-b"}}
+{"timestamp":"2026-01-02T00:00:05.000Z","type":"response_item","payload":{"type":"function_call","name":"read_file","call_id":"a"}}
+{"timestamp":"2026-01-02T00:00:14.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"a"}}
+{"timestamp":"2026-01-02T00:00:18.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"b"}}
+{"timestamp":"2026-01-02T00:00:28.000Z","type":"response_item","payload":{"type":"function_call","name":"web_search","call_id":"c"}}
+{"timestamp":"2026-01-02T00:00:39.000Z","type":"response_item","payload":{"type":"function_call","name":"mcp__example__inspect","call_id":"d"}}
+{"timestamp":"2026-01-02T00:01:00.000Z","type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","call_id":"e"}}
+{"timestamp":"2026-01-02T00:01:08.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"c"}}
+{"timestamp":"2026-01-02T00:01:11.000Z","type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"e"}}
+{"timestamp":"2026-01-02T00:01:13.000Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"f"}}
+{"timestamp":"2026-01-02T00:01:19.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"d"}}
+{"timestamp":"2026-01-02T00:01:22.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"b"}}
+{"timestamp":"2026-01-02T00:01:37.000Z","type":"response_item","payload":{"type":"function_call_output","call_id":"f"}}
+{"timestamp":"2026-01-02T00:01:42.000Z","type":"event_msg","payload":{"type":"task_complete","turn_id":"sample-b","duration_ms":102000,"time_to_first_token_ms":2000}}

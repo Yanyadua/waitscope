@@ -1,0 +1,656 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Yanyadua
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SufPuaYQ8PLteG6HFAtLM5ADOIinnPBC5wFTUfsFYOw='; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>64 秒还是 16 秒？Codex 耗时小实验 · Waitscope</title>
+<meta name="description" content="一轮 Codex 任务用了两分钟，6 次工具调用加起来却有 180 秒。只能把一次调用减半，你会选哪条？">
+<link rel="canonical" href="https://yanyadua.github.io/waitscope/try/zh/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%2210%22%20fill%3D%22%23254dda%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2011v9m6.7-4v10m6.6-16v10m6.7-4v10%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waitscope">
+<meta property="og:title" content="64 秒还是 16 秒？Codex 耗时小实验 · Waitscope">
+<meta property="og:description" content="一轮 Codex 任务用了两分钟，6 次工具调用加起来却有 180 秒。只能把一次调用减半，你会选哪条？">
+<meta property="og:url" content="https://yanyadua.github.io/waitscope/try/zh/">
+<meta property="og:image" content="https://yanyadua.github.io/waitscope/try/zh/card.png">
+<meta property="og:image:alt" content="两次终端调用用时 64 秒和 16 秒。选一次把它缩短一半。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yanyadua.github.io/waitscope/try/zh/card.png">
+<style>:root{
+  --ink:#142c3c;--blue:#254dda;--teal:#027a73;--fog:#f4f7fb;--light:#ecf2ff;
+  --muted:#53697d;--stroke:#dae3ee;--blank:#e6edf6;--amber:#ffbf45;
+  color:var(--ink);background:var(--fog);
+  font:16px/1.55 "Avenir Next",system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+button,a,select{font:inherit;font-weight:600;line-height:1.4;color:var(--blue);cursor:pointer}
+a,button,.key,footer span,.legend span,.eyeline span{display:inline-flex;align-items:center;gap:7px}
+button,a{background:transparent;border:0;text-decoration:none;padding:6px 0;border-radius:6px}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7597fe;outline-offset:3px}
+svg{flex:none}strong,b{font-weight:650}
+header{background:white;border-bottom:1px solid var(--stroke)}
+#nav,main{width:min(100% - 44px,922px);margin-inline:auto}
+#nav,.who,.navlinks,.eyeline,.follow,.legend,footer,.dialogHead{display:flex;align-items:center;gap:20px}
+#nav,.eyeline,.dialogHead,footer{justify-content:space-between}
+#nav{min-height:72px;font-size:14px}
+.brand{font-weight:800;letter-spacing:-.8px;color:var(--ink);font-size:24px;gap:10px}
+.who{gap:16px}.sub{border-left:1px solid var(--stroke);padding-left:16px;color:var(--muted);font-weight:550}
+main{margin-top:28px;margin-bottom:32px}
+article{background:#fff;border:1px solid var(--stroke);border-radius:18px;padding:26px clamp(24px,4vw,46px) 30px}
+.eyeline,.eyeline button,footer,.legend{color:var(--muted);font-weight:550;font-size:14px}
+h1{font-size:clamp(30px,4.5vw,41px);line-height:1.18;letter-spacing:-1.25px;margin:12px 0 8px;font-weight:760}
+:lang(zh-CN) h1{letter-spacing:-.7px;font-size:clamp(26px,4vw,37px);line-height:1.32}
+h2{font-size:21px;line-height:1.32;letter-spacing:-.4px}
+.lead{color:var(--muted);font-size:17px}
+.traces{margin:24px -12px 0}
+.lane{display:grid;align-items:center;width:100%;grid-template-columns:120px 1fr 68px;gap:10px;padding:0 12px;min-height:38px;font-size:15px;text-align:left}
+.lane:first-child{min-height:22px}
+.lane strong{text-align:right}
+.lane.trace{color:var(--muted)}
+button.lane.trace{color:var(--blue);background:#f1f5ff}
+button.lane.trace:hover,button.lane.trace[aria-pressed=true]{background:#e2ebff;color:#1531ab}
+.ticks{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:550;height:23px;position:relative}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{left:0;transform:none}.ticks span:nth-child(2){left:16.6667%}
+.ticks span:nth-child(3){left:33.3333%}.ticks span:nth-child(4){left:50%}
+.ticks span:nth-child(5){left:66.6667%}.ticks span:nth-child(6){left:83.3333%}.ticks span:last-child{right:0;transform:none}
+.key,.union{font-weight:600}.union{margin-bottom:7px}
+.track,.ribbon{position:relative}
+.track{height:100%;background:linear-gradient(to right,#dfe7f1 1px,transparent 1px) 0 0/16.66667% 100%;box-shadow:inset -1px 0 #dfe7f1}
+.track i,.ribbon i{display:block;position:absolute;height:100%}
+.track i{height:15px;top:calc(50% - 7.5px);background:var(--teal);border-radius:4px}
+button .track i{background:var(--blue)}
+button .track .cut{border-radius:0 4px 4px 0;background:repeating-linear-gradient(-48deg,#ffffffcf 0 3px,#ffffff99 3px 6px)}
+.ribbon{height:19px;border-radius:5px;background:var(--blank);overflow:hidden}
+.single{background:#7894c9}
+.parallel{background:repeating-linear-gradient(-48deg,#213f7c 0 4px,#6487c2 4px 6px)}
+.gold{background:var(--amber);box-shadow:inset 0 0 0 1px #b87309}
+.empty{background:var(--blank)}
+.legend{margin:12px 12px 0;gap:18px;flex-wrap:wrap;font-size:13px}
+.legend i{display:inline-block;border-radius:3px;width:15px;height:11px}
+.prompt{font-weight:600;margin:22px 0 12px}
+.options{display:flex;gap:14px}
+.options button{border:1.5px solid #9ab3fb;border-radius:11px;min-height:52px;padding:12px;justify-content:center;flex:1;font-size:18px}
+.options button:hover{background:var(--light)}
+.options button[aria-pressed=true],.options button[aria-pressed=true]:hover,.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.go{padding:10px 15px;border-radius:9px;justify-content:center}
+.go:hover:not(:disabled){color:#fff;background:#1538ac}
+.reveal{background:var(--light);border-radius:13px;margin-top:18px;padding:22px 24px}
+.reveal h2{margin-bottom:12px}
+.reveal p{color:var(--muted);font-size:14px;margin-top:10px}
+.proof{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:baseline;padding:4px 0}
+.proof strong{color:var(--blue);white-space:nowrap}
+.follow{margin-top:24px;padding-top:20px;border-top:1px solid var(--stroke);font-size:15px;flex-wrap:wrap}
+.follow button{margin-left:auto}
+footer{gap:10px 20px;margin-top:14px;flex-wrap:wrap}
+footer a{white-space:nowrap}
+#message{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:white;background:#142c3c;font-size:15px;border-radius:10px;font-weight:600;padding:10px 18px;box-shadow:0 6px 18px #0d25602b;pointer-events:none;z-index:3;max-width:92%;width:max-content}
+#message:empty{display:none}
+dialog{width:min(92%,555px);border:0;padding:24px;border-radius:16px;color:var(--ink);max-height:85vh;margin:auto}
+dialog::backdrop{background:rgba(7,23,50,.48)}
+dialog p{margin-top:12px}
+textarea{resize:vertical;width:100%;font:14px/1.5 monospace;padding:12px;border:1px solid var(--stroke);border-radius:8px;margin-top:15px}
+@media(max-width:760px){
+  .sub{display:none}#nav,main{width:calc(100% - 30px)}
+  #nav{min-height:62px}.navlinks{gap:16px}
+  main{margin-block:16px 26px}
+  .lane{grid-template-columns:90px 1fr 49px;gap:8px;font-size:14px}
+  .ticks{font-size:12px}.ticks span:nth-child(even){display:none}
+  .lead,.prompt{font-size:15px}
+  .proof{grid-template-columns:1fr auto;gap:3px;font-size:15px}.proof span{grid-row:2;grid-column:1/3}
+}
+@media(max-width:520px){
+  main,#nav{width:calc(100% - 24px)}
+  .brand{font-size:20px;gap:7px}.brand svg{width:28px;height:28px}
+  .navlinks,#nav{gap:12px;font-size:13px}
+  article{border-radius:14px;padding:13px 16px 20px}
+  .eyeline,.eyeline button,footer{font-size:12.5px}
+  h1{font-size:27px;letter-spacing:-.6px;margin-top:10px}h2{font-size:18px}
+  .lane{grid-template-columns:73px 1fr 42px;font-size:12px;gap:5px;min-height:32px;padding:0 5px}
+  .traces{margin:15px -5px 0}
+  .track i{height:12px;top:calc(50% - 6px);border-radius:3px}
+  .ribbon{height:15px}.ticks{font-size:11px}
+  .key{gap:4px}.key svg{width:13px}
+  .legend{gap:4px 11px;margin-inline:5px;font-size:11px}.legend span{gap:4px}.legend i{width:12px;height:9px}
+  .options{gap:8px}.options button{padding:9px 3px;font-size:14px;gap:0;min-height:44px}
+  .options svg{display:none}
+  .prompt{margin-top:16px}
+  .reveal{padding:16px}.reveal p{font-size:13px}.proof{font-size:14px}
+  .follow{margin-top:17px;padding-top:16px;gap:12px;font-size:13.5px}.follow button{margin-left:0}.go{padding:9px 12px}
+  footer span{align-items:flex-start}footer svg{margin-top:2px}
+}
+@media(max-width:365px){.lane .key svg{display:none}.lane{grid-template-columns:58px 1fr 38px;font-size:11px}.navlinks svg{display:none}.options button{font-size:13px}}
+.reveal h2{text-wrap:balance}
+</style>
+</head>
+<body>
+<header><div id="nav"></div></header>
+<main id="view">
+  <noscript><h1>64 秒还是 16 秒？Codex 耗时小实验 · Waitscope</h1><p>一轮 Codex 任务用了两分钟，6 次工具调用加起来却有 180 秒。只能把一次调用减半，你会选哪条？</p><p>请启用 JavaScript 参与，或前往 GitHub 查看合成示例。</p>
+    <a href="https://github.com/Yanyadua/waitscope">Waitscope on GitHub</a></noscript>
+</main>
+<input id="file" type="file" accept=".jsonl,.ndjson,.json,.log,application/json,text/plain" hidden>
+<div id="message" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<script>'use strict'
+const START_ZH = true
+const FIRST = {"ms":120000,"observedMs":120000,"reportedMs":120000,"firstTokenMs":2100,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"read","start":5000,"end":14000,"wallMs":8900},{"kind":"shell","start":18000,"end":82000,"wallMs":62000},{"kind":"web","start":28000,"end":68000,"wallMs":null},{"kind":"mcp","start":39000,"end":79000,"wallMs":39800},{"kind":"write","start":87000,"end":98000,"wallMs":null},{"kind":"shell","start":101000,"end":117000,"wallMs":15900}]}
+// Sweep start/end boundaries once. Durations are integer milliseconds. Spans
+// are half-open, so a call ending at the next call's start never overlaps it.
+function measure(turn) {
+  if (turn.timing !== 'events') return null
+  const edges = []
+  const solo = turn.calls.map(() => 0)
+  let sumMs = 0
+  for (const [i, { start, end }] of turn.calls.entries()) {
+    if (end <= start) continue
+    edges.push([start, i, 1], [end, i, -1])
+    sumMs += end - start
+  }
+  edges.sort((a, b) => a[0] - b[0] || a[2] - b[2])
+
+  const active = new Set()
+  const segments = []
+  let coveredMs = 0, parallelMs = 0, peak = 0, last = 0, longestGap = null
+  function account(end) {
+    if (end === last) return
+    const count = active.size
+    const only = count === 1 ? active.values().next().value : null
+    const segment = { start: last, end, count, only }
+    segments.push(segment)
+    const length = end - last
+    if (only !== null) solo[only] += length
+    if (count > 0) coveredMs += length
+    if (count > 1) parallelMs += length
+    if (!count && (!longestGap || length > longestGap.end - longestGap.start)) {
+      longestGap = segment
+    }
+    peak = Math.max(peak, count)
+    last = end
+  }
+  for (const [time, index, change] of edges) {
+    account(time)
+    if (change > 0) active.add(index)
+    else active.delete(index)
+  }
+  account(turn.ms)
+  return {
+    sumMs, coveredMs, parallelMs, peak, solo, segments, longestGap,
+    uncoveredMs: turn.ms - coveredMs,
+    excessMs: sumMs - coveredMs
+  }
+}
+
+// Keep every other interval fixed. Only parts of the removed tail that were
+// previously covered by this call alone can change the union.
+function shorten(turn, stats, index, percent) {
+  if (!stats || !turn.calls[index] || !Number.isInteger(percent) || percent < 0 || percent > 100) {
+    throw new RangeError('invalidScenario')
+  }
+  const call = turn.calls[index]
+  const cutMs = Math.round((call.end - call.start) * percent / 100)
+  const newEnd = call.end - cutMs
+  const released = []
+  let freedMs = 0
+  for (const s of stats.segments) {
+    if (s.only !== index || s.end <= newEnd) continue
+    const start = Math.max(s.start, newEnd)
+    released.push({ start, end: s.end })
+    freedMs += s.end - start
+  }
+  return { newEnd, cutMs, freedMs, maskedMs: cutMs - freedMs, afterMs: stats.coveredMs - freedMs, released }
+}
+
+function longestCall(turn) {
+  let longest = -1, length = 0
+  if (turn.timing === 'events') {
+    turn.calls.forEach((c, i) => {
+      if (c.end - c.start > length) {
+        longest = i
+        length = c.end - c.start
+      }
+    })
+  }
+  return longest
+}
+
+function defaultTurn(trace) {
+  let index = 0, best = -1
+  // Prefer a measurable call, then a usable clock, then elapsed time.
+  trace.turns.forEach((t, i) => {
+    const tier = longestCall(t) >= 0 ? 2 : Number(t.timing === 'events')
+    const score = tier * 1e12 + t.ms
+    if (score >= best) {
+      index = i
+      best = score
+    }
+  })
+  return index
+}
+
+
+const kinds = {
+  shell: ['Shell', '终端', '#2854d9'], read: ['Read', '读取', '#08857f'],
+  search: ['Search', '搜索', '#257889'], web: ['Web', '网络', '#048d81'],
+  write: ['Edit', '编辑', '#d6811c'], mcp: ['MCP', 'MCP', '#8460c8'],
+  agent: ['Agent', '子代理', '#8057b9'], input: ['Input', '询问', '#b1583c'],
+  wait: ['Wait', '等待', '#637894'], code: ['Code', '代码', '#3258d3'],
+  plan: ['Plan', '计划', '#986334'], other: ['Other', '其他', '#536678']
+}
+const sourceName = source => source === 'codex' ? 'Codex' : 'Claude Code'
+const kindName = (kind, zh) => kinds[kind][zh ? 1 : 0]
+const stateName = (state, zh) => ({
+  complete: ['Complete', '已结束'], partial: ['Partial', '边界不全'],
+  inferred: ['Last event', '止于末条事件'], open: ['Open', '未结束'],
+  aborted: ['Interrupted', '已中断']
+})[state][zh ? 1 : 0]
+
+function time(ms, zh = false) {
+  if (ms == null) return '—'
+  if (ms > 0 && ms < 1000) return ms + (zh ? '毫秒' : 'ms')
+  if (ms >= 600000) {
+    const total = Math.round(ms / 1000)
+    const h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60
+    return [h && h + (zh ? '时' : 'h'), m && m + (zh ? '分' : 'm'), s && s + (zh ? '秒' : 's')].filter(Boolean).join(zh ? '' : ' ')
+  }
+  return Number((ms / 1000).toFixed(ms < 10000 ? 3 : 2)) + (zh ? '秒' : 's')
+}
+
+// A CSS node per edge can freeze the page on traces with tens of thousands
+// of calls. For very dense traces only, snap positions to a visual pixel grid.
+// The measurement and the what-if calculation always use the original segments.
+function bands(segments, ms, columns = 1600) {
+  if (segments.length <= columns || !ms) return segments
+  const snap = n => Math.round(Math.round(n / ms * columns) * ms / columns)
+  const out = []
+  for (const s of segments) {
+    const start = snap(s.start), end = snap(s.end)
+    if (start === end) continue
+    const last = out.at(-1)
+    if (last && last.end === start && last.count === s.count) last.end = end
+    else out.push({ start, end, count: s.count })
+  }
+  return out
+}
+function tick(ms, zh = false) {
+  if (ms < 1000) return time(ms, zh)
+  if (ms < 60000) return time(Math.round(ms / 100) * 100, zh)
+  if (ms < 600000) return time(Math.round(ms / 1000) * 1000, zh)
+  const seconds = Math.round(ms / 1000)
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0')
+}
+
+function headline(t, s, zh) {
+  const f = n => time(n, zh)
+  if (!s) return zh ? '这轮的时间记录不一致' : 'This turn has conflicting timestamps'
+  if (!s.coveredMs) return zh ? '没有可定位的工具耗时' : 'No timed calls in this turn'
+  if (!s.excessMs) {
+    if (t.calls.filter(c => c.end > c.start).length === 1) {
+      return zh ? '一项调用占用 ' + f(s.coveredMs) : 'One call covered ' + f(s.coveredMs)
+    }
+    return zh ? '调用依次进行，共占 ' + f(s.coveredMs) : 'Calls ran in sequence for ' + f(s.coveredMs)
+  }
+  return zh ? '调用共计 ' + f(s.sumMs) + '，去重后 ' + f(s.coveredMs) : f(s.sumMs) + ' of calls fit into ' + f(s.coveredMs)
+}
+
+function summary(trace, index, zh = false, selected, percent = 50) {
+  const t = trace.turns[index], s = measure(t), f = n => time(n, zh)
+  const turnNo = trace.number ?? index + 1
+  const out = ['**Waitscope · ' + sourceName(trace.source) + ' · ' + (zh ? '第 ' + turnNo + ' 轮' : 'Turn ' + turnNo) + '**',
+    headline(t, s, zh), '']
+  const row = (en, cn, value) => out.push('- ' + (zh ? cn : en) + ' · **' + value + '**')
+  row('Boundary', '轮次状态', stateName(t.state, zh))
+  row('Event span', '事件跨度', f(t.observedMs))
+  if (t.reportedMs != null) row('Reported duration', '客户端报告时长', f(t.reportedMs))
+  if (t.firstTokenMs != null) row('Reported first token', '首个词元时间', f(t.firstTokenMs))
+  row('Paired calls', '配对调用数', t.calls.length)
+  if (s) {
+    row('Call sum', '调用总和', f(s.sumMs))
+    row('Covered', '调用覆盖', f(s.coveredMs))
+    row('At least two open', '并行时长', f(s.parallelMs))
+    row('No paired call', '无配对调用', f(s.uncoveredMs))
+    row('Peak open calls', '峰值并行数', s.peak)
+    const i = selected ?? longestCall(t)
+    if (i >= 0) {
+      const c = t.calls[i]
+      row(selected == null ? 'Longest call' : 'Selected call', selected == null ? '最长调用' : '所选调用', '#' + (i + 1) + ' ' + kindName(c.kind, zh) + '  ' + f(c.end - c.start))
+      row('Only this call open', '仅此调用覆盖', f(s.solo[i]))
+      if (c.wallMs != null) row('Reported tool timer', '工具自报时长', f(c.wallMs))
+      row('Coverage reduction at ' + percent + '% trim, fixed starts', '起点不变，缩短 ' + percent + '% 后覆盖减少', f(shorten(t, s, i, percent).freedMs))
+    }
+  }
+  if (Object.keys(t.warnings).length || Object.keys(trace.warnings).length) {
+    const counts = [...Object.entries(trace.warnings), ...Object.entries(t.warnings)].map(([k, n]) => k + ' × ' + n)
+    row('Data notes', '数据提示', counts.join(', '))
+  }
+  out.push('', zh ? '调用跨度可能含等待。未覆盖的时间无法直接归因。' : 'Call spans can include waiting. Uncovered time has no inferred cause.')
+  return out.join('\n') + '\n'
+}
+
+function asJson(trace, index) {
+  const turns = trace.turns.flatMap((t, i) => {
+    if (index != null && i !== index) return []
+    const s = measure(t)
+    const stats = s && {
+      sumMs: s.sumMs, coveredMs: s.coveredMs, parallelMs: s.parallelMs,
+      excessMs: s.excessMs, uncoveredMs: s.uncoveredMs, peak: s.peak,
+      soloMs: s.solo, longestGapMs: s.longestGap ? s.longestGap.end - s.longestGap.start : 0
+    }
+    return [{ number: i + 1, ...t, stats }]
+  })
+  return JSON.stringify({ ...trace, turns }, null, 2) + '\n'
+}
+
+const mark = '<rect width="36" height="36" rx="10" fill="#254dda"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M8 11v9m6.7-4v10m6.6-16v10m6.7-4v10"/></g>'
+
+// The same SVG is generated by the browser, CLI, and the README build.
+// All strings below come from fixed labels or numbers in the projection.
+function timelineSvg(trace, index, zh = false, selected, percent = 50) {
+  const t = trace.turns[index], stats = measure(t), f = n => time(n, zh)
+  const pick = (en, cn) => zh ? cn : en
+  const chosen = selected ?? longestCall(t)
+  const focus = stats && chosen >= 0 ? shorten(t, stats, chosen, percent) : null
+  const indices = t.calls.map((_, i) => i)
+  if (indices.length > 10) {
+    indices.sort((a, b) => {
+      const weight = i => i === chosen ? Infinity : t.calls[i].end - t.calls[i].start
+      return weight(b) - weight(a)
+    })
+    indices.length = 10
+    indices.sort((a, b) => a - b)
+  }
+  const rows = stats ? indices.length : 0
+  const maxId = indices.reduce((max, i) => Math.max(max, i + 1), 0)
+  const height = 358 + rows * 42
+  const spans = [], ink = '#142c3c', grey = '#50657a', blue = '#254dda'
+  const rnd = n => Math.round(n * 100) / 100
+  const rect = (x, y, w, h, color, r = 0) => spans.push('<rect x="' + rnd(x) + '" y="' + y + '" width="' + rnd(w) + '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>')
+  const txt = (x, y, str, size, weight = 500, color = ink, align = 'start') => {
+    spans.push('<text x="' + rnd(x) + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '" fill="' + color + '" text-anchor="' + align + '">' + str + '</text>')
+  }
+  const pos = n => 198 + n * 728 / (t.ms || 1)
+  const band = (a, b, y, h, color, r = 0) => {
+    if (b > a) rect(pos(a), y, Math.max(0.7, pos(b) - pos(a)), h, color, r)
+  }
+  rect(0, 0, 1080, height, '#f4f7fc', 18)
+  rect(14, 14, 1052, height - 28, '#fff', 13)
+  spans.push('<g transform="translate(46 38)">' + mark + '</g>')
+  txt(94, 65, 'Waitscope', 26, 750)
+  txt(1032, 63, sourceName(trace.source) + '   /   ' + pick('Turn ', '轮次 ') + (trace.number ?? index + 1) + '   /   ' + stateName(t.state, zh), 18, 550, grey, 'end')
+  const title = headline(t, stats, zh)
+  txt(46, 125, title, title.length > 41 || (zh && title.length > 26) ? 32 : 39, 720)
+  const subtitle = stats ? [
+    f(t.ms) + pick(' elapsed', ' 总时长'),
+    f(stats.parallelMs) + pick(' with overlapping calls', ' 有并行调用'),
+    f(stats.uncoveredMs) + pick(' with no paired call', ' 无配对调用')
+  ] : [pick('Reported duration  ', '报告时长  ') + f(t.reportedMs), pick('Event span  ', '事件跨度  ') + f(t.observedMs)]
+  txt(46, 160, subtitle.join('     /     '), subtitle.join('').length > 74 ? 16 : 19, 500, grey)
+  if (stats) {
+    for (let i = 0; i <= 4; i++) {
+      const n = t.ms * i / 4
+      if (!n && i) continue
+      rect(pos(n), 209, 1, 36 + rows * 42, '#e1e8f1')
+      txt(pos(n), 199, tick(Math.round(n), zh), 15, 500, grey, i === 4 ? 'end' : i === 0 ? 'start' : 'middle')
+    }
+    txt(46, 235, pick('Coverage', '调用覆盖'), 18, 650)
+    rect(198, 217, 728, 18, '#e3eaf2')
+    for (const s of bands(stats.segments, t.ms)) {
+      if (s.count) band(s.start, s.end, 217, 18, s.count > 1 ? 'url(#overlap)' : '#778fc3')
+    }
+    for (const r of bands(focus?.released ?? [], t.ms)) band(r.start, r.end, 217, 18, '#ffc468')
+    txt(1032, 234, f(stats.coveredMs), f(stats.coveredMs).length > 9 ? 13 : 18, 650, ink, 'end')
+    for (const [row, i] of indices.entries()) {
+      const c = t.calls[i], y = 274 + row * 42, on = chosen === i
+      if (on) rect(34, y - 25, 1012, 38, '#eef3ff', 6)
+      txt(46, y, String(i + 1).padStart(2, '0'), 15, 500, grey)
+      txt(maxId > 999 ? 109 : 90, y, kindName(c.kind, zh), maxId > 999 ? 15 : 18, on ? 700 : 550, on ? blue : ink)
+      band(c.start, c.end, y - 16, 19, kinds[c.kind][2], 4)
+      if (on && focus) band(focus.newEnd, c.end, y - 16, 19, 'url(#trim)', 2)
+      txt(1032, y, f(c.end - c.start), f(c.end - c.start).length > 9 ? 13 : 18, on ? 700 : 500, on ? blue : ink, 'end')
+    }
+  } else {
+    txt(46, 219, pick('Timeline withheld. Tool positions are unreliable.', '时间戳不可靠，已停用时间轴。'), 21, 600)
+  }
+  const footer = height - 80
+  if (focus) {
+    const name = kindName(t.calls[chosen].kind, zh) + ' #' + (chosen + 1)
+    const conclusion = zh ? name + ' 缩短 ' + percent + '%，调用覆盖减少 ' + f(focus.freedMs) :
+      'Shorten ' + name + ' by ' + percent + '%   /   ' + f(focus.freedMs) + ' less coverage'
+    txt(46, footer, conclusion, 22, 700, blue)
+  } else {
+    txt(46, footer, pick('No timed call to shorten.', '没有可模拟的计时调用。'), 19, 600, grey)
+  }
+  const flag = (rows < t.calls.length && stats ? pick('Selected rows only. ', '仅显示部分调用。') : '')
+    + (Object.keys(t.warnings).length || Object.keys(trace.warnings).length ? pick('Data notes present. ', '存在数据提示。') : '')
+  const note = focus ? pick('Fixed starts. Actual time saved is unknown.', '起点不变。无法据此预测实际提速。') : pick('Only observed timings are included.', '仅包含可观测的计时。')
+  txt(46, footer + 35, flag + note, flag.length > 25 ? 14 : 16, 500, grey)
+  txt(1032, footer + 35, 'yanyadua.github.io/waitscope', 16, 550, grey, 'end')
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + height + '" viewBox="0 0 1080 ' + height + '" role="img" aria-labelledby="title">' +
+    '<title id="title">Waitscope · ' + title + '</title><defs>' +
+    '<pattern id="overlap" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#233f7a"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#6886bc" stroke-width="2"/></pattern>' +
+    '<pattern id="trim" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#fff" fill-opacity=".74"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#fff" stroke-width="2"/></pattern>' +
+    '</defs><g font-family="Avenir Next,system-ui,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">' +
+    spans.join('\n') + '</g></svg>\n'
+}
+
+const strokes = {
+  open: 'M4 18v2h16v-2M12 16V3m-5 5 5-5 5 5',
+  save: 'M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5',
+  next: 'm9 6 6 6-6 6', prev: 'm15 6-6 6 6 6', down: 'm6 9 6 6 6-6',
+  close: 'M6 6l12 12M18 6 6 18',
+  link: 'M13 5h6v6M18.5 5.5 7 17M10 5H5v14h14v-5',
+  copy: 'M9 9h11v12H9zM15 6V3H4v12h2',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+  check: 'm4 12 5 5L20 6',
+  help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-1 .6-1.2 1.1-1.2 2.3M12 16.5v.1',
+  alert: 'M12 3 2 20h20L12 3Zm0 6v5m0 3v.1',
+  shell: 'm4 6 6 6-6 6m8 0h8',
+  code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16',
+  read: 'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4',
+  write: 'M4 16 17 3l4 4L8 20l-5 1 1-5Zm10-10 4 4',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  web: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
+  mcp: 'M8 7V3m8 4V3M5 7h14v3a7 7 0 0 1-14 0Zm7 10v4',
+  agent: 'M8 5a3 3 0 1 0 0 .1M5 8v9h5m6-1a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 11h11m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  input: 'M3 4h18v13H9l-5 4v-4H3ZM8 10h8',
+  wait: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+  plan: 'M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1',
+  other: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
+  sliders: 'M3 8h3m4 0h11M3 16h10m4 0h4M6 6h4v4H6zm7 8h4v4h-4z',
+  wave: 'M3 12h3l3-8 5 16 3-8h4',
+  play: 'M7 4v16l13-8Z', chart: 'M4 5h7M8 12h12M4 19h13'
+}
+const icon = (name, size = 17) =>
+  '<svg aria-hidden="true" focusable="false" width="' + size + '" height="' + size +
+  '" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+  (strokes[name] || strokes.other) + '"/></svg>'
+
+
+const repo = 'https://github.com/Yanyadua/waitscope'
+const site = 'https://yanyadua.github.io/waitscope/'
+const feedback = repo + '/issues/new?template=feedback.yml'
+const $ = id => document.getElementById(id)
+const loc = new URLSearchParams(location.search).get('lang')
+let zh = START_ZH ?? (loc === 'zh' || (loc !== 'en' && /^zh/i.test(navigator.language)))
+const l = (en, cn) => zh ? cn : en
+const f = ms => time(ms, zh)
+const language = () => zh ? 'zh' : 'en'
+const appLink = () => site + '?lang=' + language()
+const compareLink = () => site + 'compare/?lang=' + language()
+const puzzleLink = () => site + 'try/' + (zh ? 'zh/' : '')
+const brand = '<svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">' + mark + '</svg>Waitscope'
+const external = (url, label) =>
+  `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}${icon('link',15)}</a>`
+
+function navigation(detail, second, toggle) {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+  $('nav').innerHTML = `<div class="who"><a href="${appLink()}" class="brand">${brand}</a>
+    <span class="sub">${detail}</span></div><div class="navlinks">
+    <button id="lang" lang="${zh?'en':'zh-CN'}">${l('中文','English')}</button>
+    ${second}${external(repo,'GitHub')}</div>`
+  $('lang').onclick = () => {
+    zh = !zh
+    toggle()
+    $('lang').focus({preventScroll:true})
+  }
+}
+
+let timeout
+function announce(text) {
+  clearTimeout(timeout)
+  $('message').textContent = text
+  timeout = setTimeout(() => { $('message').textContent = '' }, 3400)
+}
+
+function showDialog(title, body) {
+  const modal = $('modal')
+  modal.innerHTML = `<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>
+    <button id="close" aria-label="${l('Close','关闭')}">${icon('close',20)}</button></div>${body}`
+  $('close').onclick = () => modal.close()
+  if (!modal.open) modal.showModal()
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text)
+    announce(l('Copied','已复制'))
+  } catch {
+    showDialog(label, '<textarea id="manual" rows="9" readonly aria-labelledby="dialogTitle"></textarea>')
+    $('manual').value = text
+    $('manual').select()
+  }
+}
+
+// The only data on this page is the first turn in examples/codex.jsonl.
+// Each answer is measured independently against the unmodified turn.
+const turn = FIRST
+const stats = measure(turn)
+const choices = [1,5]
+const scenarios = choices.map(i => shorten(turn, stats, i, 50))
+const best = scenarios[1].freedMs > scenarios[0].freedMs ? 1 : 0
+let chosen = -1
+const width = value => (100 * value / turn.ms).toFixed(4) + '%'
+const rect = (a,b) => `left:${width(a)};width:${width(b-a)}`
+const span = i => turn.calls[i].end - turn.calls[i].start
+const tool = i => kindName(turn.calls[i].kind, zh) + ' #' + (i + 1)
+const option = k => tool(choices[k]) + ' · ' + f(span(choices[k]))
+
+function chart() {
+  const current = scenarios[chosen]
+  const ticks = Array.from({length:7},(_,i) => `<span>${f(turn.ms*i/6)}</span>`).join('')
+  const coverage = stats.segments.filter(s=>s.count).map(s =>
+    `<i class="${s.count===1?'single':'parallel'}" style="${rect(s.start,s.end)}"></i>`).join('')
+  const gaps = (current?.released ?? []).map(r=>`<i class="gold" style="${rect(r.start,r.end)}"></i>`).join('')
+  const rows = turn.calls.map((call,i) => {
+    const selected = choices[chosen] === i, k = choices.indexOf(i)
+    const tag = k < 0 ? 'div' : 'button'
+    const label = tool(i) + ', ' + f(call.start) + ' – ' + f(call.end) + ', ' + f(span(i))
+    const attr = k < 0 ? '' : `data-answer="${k}" aria-pressed="${selected}" aria-label="${label}"`
+    const tail = selected ? `<i class="cut" style="${rect(current.newEnd,call.end)}"></i>` : ''
+    return `<${tag} class="lane trace" ${attr} title="${label}">
+      <span class="key">${icon(call.kind,16)}${tool(i)}</span>
+      <span class="track"><i style="${rect(call.start,call.end)}"></i>${tail}</span>
+      <strong>${f(span(i))}</strong></${tag}>`
+  }).join('')
+  return `<section class="traces" aria-label="${l('Synthetic Codex timeline','Codex 合成时间轴')}">
+    <div class="lane"><span></span><div class="ticks">${ticks}</div></div>
+    <div class="lane union"><span class="key">${icon('wave',16)}${l('Covered','调用覆盖')}</span>
+      <div class="ribbon">${coverage}${gaps}</div><strong>${f(current?.afterMs ?? stats.coveredMs)}</strong></div>
+    ${rows}
+    <div class="legend"><span><i class="single"></i>${l('One call','单个调用')}</span>
+      <span><i class="parallel"></i>${l('Overlapping calls','多个调用重叠')}</span>
+      <span><i class="${current?'gold':'empty'}"></i>${current?l('New gap','新增空档'):l('No calls','无调用')}</span></div>
+  </section>`
+}
+
+function explain() {
+  const verdict = chosen===best ? l('Right. ', '猜对了，') : l('The shorter call wins. ', '再看短的那次，')
+  const first = scenarios[0], second = scenarios[1]
+  const headline = l(
+    'Halving the ' + f(span(choices[best])) + ' call uncovers ' + f(scenarios[best].freedMs) + '.',
+    tool(choices[best]) + ' 空出 ' + f(scenarios[best].freedMs) + '。')
+  const lines = [
+    l(`Other calls still cover ${f(first.maskedMs)} of the ${f(first.cutMs)} cut.`,
+      `裁去的 ${f(first.cutMs)} 中，${f(first.maskedMs)} 仍有其他调用。`),
+    l(`No other call covers the last ${f(second.cutMs)}.`,
+      `最后 ${f(second.cutMs)} 没有其他调用。`)
+  ]
+  return `<div class="reveal"><h2>${verdict}${headline}</h2>
+    ${scenarios.map((s,k)=>`<div class="proof"><b>${tool(choices[k])}</b><span>${lines[k]}</span>
+      <strong>${f(stats.coveredMs)} → ${f(s.afterMs)}</strong></div>`).join('')}
+    <p>${l('This measures tool coverage. Scheduling and dependencies determine the actual speedup.',
+      '这是工具覆盖时间的变化。实际能快多少，还要看调度和依赖关系。')}</p></div>`
+}
+
+function drawPuzzle(focus) {
+  document.title=l('64s or 16s? A Codex timing puzzle · Waitscope','64 秒还是 16 秒？Codex 耗时小实验 · Waitscope')
+  navigation(l('Timing puzzle','耗时小实验'),'',drawPuzzle)
+  const title=l('Which call would you cut in half?', '64 秒还是 16 秒？')
+  const teaser=l('Six calls add up to 180s but cover 100s of this two-minute turn.',
+    '这一轮耗时 120 秒。6 次调用相加有 180 秒，合并重叠区间后覆盖 100 秒。')
+  const prompt=l('Keep every start fixed. Which cut leaves a larger gap in tool coverage?',
+    '起点不变，只把一条调用从末尾缩短一半。选哪条能空出更多时间？')
+  $('view').innerHTML=`<article class="puzzle">
+    <div class="eyeline"><span>${icon('play',14)}${l('Synthetic Codex turn','Codex 合成示例')}</span>
+      <button id="share">${icon('copy',15)}${l('Copy puzzle link','复制题目链接')}</button></div>
+    <h1>${title}</h1><p class="lead">${teaser}</p>
+    ${chart()}
+    <p class="prompt">${prompt}</p>
+    <div class="options">${choices.map((_,k)=>`<button id="answer${k}" data-answer="${k}"
+      aria-pressed="${chosen===k}">${icon('shell',18)}${option(k)}</button>`).join('')}</div>
+    <div id="answer" role="status"></div>
+    <div class="follow">
+      <a class="go" href="${appLink()}">${l('Try the full timeline','打开完整时间轴')}${icon('next')}</a>
+      <a href="${compareLink()}">${l('Compare two turns','对比两轮会话')}</a>
+      ${chosen < 0 ? '' : `<button id="reset">${l('Start over','重新猜一次')}</button>`}
+    </div></article>
+    <footer><span>${icon('lock',15)}${l('Waitscope reads Codex and Claude Code logs locally. No sign-in.',
+      'Waitscope 在本机分析 Codex 和 Claude Code 日志，无需登录。')}</span>${external(feedback,l('Feedback','反馈体验'))}</footer>`
+  if (chosen >= 0) {
+    $('answer').innerHTML = explain()
+    $('reset').onclick = () => { chosen=-1; drawPuzzle(); $('answer0').focus() }
+  }
+  $('share').onclick = () => copyText(puzzleLink(),l('Copy puzzle link','复制题目链接'))
+  for (const b of document.querySelectorAll('[data-answer]')) {
+    b.onclick = () => { chosen=Number(b.dataset.answer); drawPuzzle(true) }
+  }
+  if (focus) {
+    $('answer'+chosen).focus({preventScroll:true})
+    $('answer').scrollIntoView({block:'nearest'})
+  }
+}
+drawPuzzle()
+</script>
+</body>
+</html>

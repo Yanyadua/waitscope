@@ -1,0 +1,1076 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Yanyadua
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xeqK2NYO8knyyPEqZvFuwP+z4QhjVs3vPYeJq62FMWM='; worker-src blob:; connect-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<title>Compare two Codex or Claude Code turns · Waitscope</title>
+<meta name="description" content="Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.">
+<link rel="canonical" href="https://yanyadua.github.io/waitscope/compare/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%2210%22%20fill%3D%22%23254dda%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2011v9m6.7-4v10m6.6-16v10m6.7-4v10%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Waitscope">
+<meta property="og:title" content="Compare two Codex or Claude Code turns · Waitscope">
+<meta property="og:description" content="Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.">
+<meta property="og:url" content="https://yanyadua.github.io/waitscope/compare/">
+<meta property="og:image" content="https://yanyadua.github.io/waitscope/compare/card.png">
+<meta property="og:image:alt" content="Two synthetic Codex turns compared on the same time scale. Elapsed time falls from 120s to 102s.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yanyadua.github.io/waitscope/compare/card.png">
+<style>:root{
+  --ink:#142c3c;--blue:#254dda;--teal:#027a73;--fog:#f4f7fb;--light:#ecf2ff;
+  --muted:#53697d;--stroke:#dae3ee;--blank:#e6edf6;--amber:#ffbf45;
+  color:var(--ink);background:var(--fog);
+  font:16px/1.55 "Avenir Next",system-ui,-apple-system,"PingFang SC","Segoe UI",sans-serif;
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+[hidden]{display:none!important}
+button,a,select{font:inherit;font-weight:600;line-height:1.4;color:var(--blue);cursor:pointer}
+a,button,.key,footer span,.legend span,.eyeline span{display:inline-flex;align-items:center;gap:7px}
+button,a{background:transparent;border:0;text-decoration:none;padding:6px 0;border-radius:6px}
+button:disabled{opacity:.45;cursor:default}
+button:hover:not(:disabled),a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7597fe;outline-offset:3px}
+svg{flex:none}strong,b{font-weight:650}
+header{background:white;border-bottom:1px solid var(--stroke)}
+#nav,main{width:min(100% - 44px,922px);margin-inline:auto}
+#nav,.who,.navlinks,.eyeline,.follow,.legend,footer,.dialogHead{display:flex;align-items:center;gap:20px}
+#nav,.eyeline,.dialogHead,footer{justify-content:space-between}
+#nav{min-height:72px;font-size:14px}
+.brand{font-weight:800;letter-spacing:-.8px;color:var(--ink);font-size:24px;gap:10px}
+.who{gap:16px}.sub{border-left:1px solid var(--stroke);padding-left:16px;color:var(--muted);font-weight:550}
+main{margin-top:28px;margin-bottom:32px}
+article{background:#fff;border:1px solid var(--stroke);border-radius:18px;padding:26px clamp(24px,4vw,46px) 30px}
+.eyeline,.eyeline button,footer,.legend{color:var(--muted);font-weight:550;font-size:14px}
+h1{font-size:clamp(30px,4.5vw,41px);line-height:1.18;letter-spacing:-1.25px;margin:12px 0 8px;font-weight:760}
+:lang(zh-CN) h1{letter-spacing:-.7px;font-size:clamp(26px,4vw,37px);line-height:1.32}
+h2{font-size:21px;line-height:1.32;letter-spacing:-.4px}
+.lead{color:var(--muted);font-size:17px}
+.traces{margin:24px -12px 0}
+.lane{display:grid;align-items:center;width:100%;grid-template-columns:120px 1fr 68px;gap:10px;padding:0 12px;min-height:38px;font-size:15px;text-align:left}
+.lane:first-child{min-height:22px}
+.lane strong{text-align:right}
+.lane.trace{color:var(--muted)}
+button.lane.trace{color:var(--blue);background:#f1f5ff}
+button.lane.trace:hover,button.lane.trace[aria-pressed=true]{background:#e2ebff;color:#1531ab}
+.ticks{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:550;height:23px;position:relative}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{left:0;transform:none}.ticks span:nth-child(2){left:16.6667%}
+.ticks span:nth-child(3){left:33.3333%}.ticks span:nth-child(4){left:50%}
+.ticks span:nth-child(5){left:66.6667%}.ticks span:nth-child(6){left:83.3333%}.ticks span:last-child{right:0;transform:none}
+.key,.union{font-weight:600}.union{margin-bottom:7px}
+.track,.ribbon{position:relative}
+.track{height:100%;background:linear-gradient(to right,#dfe7f1 1px,transparent 1px) 0 0/16.66667% 100%;box-shadow:inset -1px 0 #dfe7f1}
+.track i,.ribbon i{display:block;position:absolute;height:100%}
+.track i{height:15px;top:calc(50% - 7.5px);background:var(--teal);border-radius:4px}
+button .track i{background:var(--blue)}
+button .track .cut{border-radius:0 4px 4px 0;background:repeating-linear-gradient(-48deg,#ffffffcf 0 3px,#ffffff99 3px 6px)}
+.ribbon{height:19px;border-radius:5px;background:var(--blank);overflow:hidden}
+.single{background:#7894c9}
+.parallel{background:repeating-linear-gradient(-48deg,#213f7c 0 4px,#6487c2 4px 6px)}
+.gold{background:var(--amber);box-shadow:inset 0 0 0 1px #b87309}
+.empty{background:var(--blank)}
+.legend{margin:12px 12px 0;gap:18px;flex-wrap:wrap;font-size:13px}
+.legend i{display:inline-block;border-radius:3px;width:15px;height:11px}
+.prompt{font-weight:600;margin:22px 0 12px}
+.options{display:flex;gap:14px}
+.options button{border:1.5px solid #9ab3fb;border-radius:11px;min-height:52px;padding:12px;justify-content:center;flex:1;font-size:18px}
+.options button:hover{background:var(--light)}
+.options button[aria-pressed=true],.options button[aria-pressed=true]:hover,.go{background:var(--blue);color:#fff;border-color:var(--blue)}
+.go{padding:10px 15px;border-radius:9px;justify-content:center}
+.go:hover:not(:disabled){color:#fff;background:#1538ac}
+.reveal{background:var(--light);border-radius:13px;margin-top:18px;padding:22px 24px}
+.reveal h2{margin-bottom:12px}
+.reveal p{color:var(--muted);font-size:14px;margin-top:10px}
+.proof{display:grid;grid-template-columns:90px 1fr auto;gap:12px;align-items:baseline;padding:4px 0}
+.proof strong{color:var(--blue);white-space:nowrap}
+.follow{margin-top:24px;padding-top:20px;border-top:1px solid var(--stroke);font-size:15px;flex-wrap:wrap}
+.follow button{margin-left:auto}
+footer{gap:10px 20px;margin-top:14px;flex-wrap:wrap}
+footer a{white-space:nowrap}
+#message{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:white;background:#142c3c;font-size:15px;border-radius:10px;font-weight:600;padding:10px 18px;box-shadow:0 6px 18px #0d25602b;pointer-events:none;z-index:3;max-width:92%;width:max-content}
+#message:empty{display:none}
+dialog{width:min(92%,555px);border:0;padding:24px;border-radius:16px;color:var(--ink);max-height:85vh;margin:auto}
+dialog::backdrop{background:rgba(7,23,50,.48)}
+dialog p{margin-top:12px}
+textarea{resize:vertical;width:100%;font:14px/1.5 monospace;padding:12px;border:1px solid var(--stroke);border-radius:8px;margin-top:15px}
+@media(max-width:760px){
+  .sub{display:none}#nav,main{width:calc(100% - 30px)}
+  #nav{min-height:62px}.navlinks{gap:16px}
+  main{margin-block:16px 26px}
+  .lane{grid-template-columns:90px 1fr 49px;gap:8px;font-size:14px}
+  .ticks{font-size:12px}.ticks span:nth-child(even){display:none}
+  .lead,.prompt{font-size:15px}
+  .proof{grid-template-columns:1fr auto;gap:3px;font-size:15px}.proof span{grid-row:2;grid-column:1/3}
+}
+@media(max-width:520px){
+  main,#nav{width:calc(100% - 24px)}
+  .brand{font-size:20px;gap:7px}.brand svg{width:28px;height:28px}
+  .navlinks,#nav{gap:12px;font-size:13px}
+  article{border-radius:14px;padding:13px 16px 20px}
+  .eyeline,.eyeline button,footer{font-size:12.5px}
+  h1{font-size:27px;letter-spacing:-.6px;margin-top:10px}h2{font-size:18px}
+  .lane{grid-template-columns:73px 1fr 42px;font-size:12px;gap:5px;min-height:32px;padding:0 5px}
+  .traces{margin:15px -5px 0}
+  .track i{height:12px;top:calc(50% - 6px);border-radius:3px}
+  .ribbon{height:15px}.ticks{font-size:11px}
+  .key{gap:4px}.key svg{width:13px}
+  .legend{gap:4px 11px;margin-inline:5px;font-size:11px}.legend span{gap:4px}.legend i{width:12px;height:9px}
+  .options{gap:8px}.options button{padding:9px 3px;font-size:14px;gap:0;min-height:44px}
+  .options svg{display:none}
+  .prompt{margin-top:16px}
+  .reveal{padding:16px}.reveal p{font-size:13px}.proof{font-size:14px}
+  .follow{margin-top:17px;padding-top:16px;gap:12px;font-size:13.5px}.follow button{margin-left:0}.go{padding:9px 12px}
+  footer span{align-items:flex-start}footer svg{margin-top:2px}
+}
+@media(max-width:365px){.lane .key svg{display:none}.lane{grid-template-columns:58px 1fr 38px;font-size:11px}.navlinks svg{display:none}.options button{font-size:13px}}
+.reveal h2{text-wrap:balance}
+
+#nav,main{max-width:940px}
+main{margin-top:20px}
+.compareTools,.sources,.source,.search,.pages,.turnList button,.swap,.change{display:flex;align-items:center;gap:14px}
+.compareTools,.sourceName small,.note,td small,.eyeline small,.follow small{font-size:14px;color:var(--muted);font-weight:500}
+.compareTools{margin-bottom:16px;font-size:15px}
+.compareTools .home{margin-left:auto}
+.sources{border-radius:13px;background:white;border:1px solid var(--stroke);padding:12px 22px;margin-bottom:15px;gap:22px}
+.source{flex:1;min-width:0}
+.letter,.compareLane>b{font-weight:750;color:var(--blue);text-align:center;background:var(--light);border-radius:9px;line-height:36px;width:36px;font-size:18px;flex:none}
+.source:last-child .letter,.compareLane:nth-child(3)>b{background:#dcf6f2;color:var(--teal)}
+.sourceName{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.turn{padding:0;color:var(--ink);font-size:16px;font-weight:700}
+.turn:hover{color:var(--blue)}
+.change,.swap{flex:none;justify-content:center;padding:0;width:36px;height:36px;border-radius:50%;background:var(--fog);font-size:21px}
+.change{margin-left:auto}
+.result .lead{font-size:16px}
+.result h1{margin:7px 0 9px;font-size:clamp(25px,3.6vw,36px);letter-spacing:-.65px}
+.result .eyeline{flex-wrap:wrap;gap:8px}
+.comparison{margin:23px 0 20px}
+.compareLane{display:grid;grid-template-columns:38px 1fr 112px;gap:13px;align-items:center;margin-bottom:11px}
+.compareLane:first-child{margin-bottom:4px}
+.compareLane strong{text-align:right;font-size:17px;overflow-wrap:anywhere}
+.compareLane>b{width:31px;line-height:30px;font-size:16px;border-radius:6px}
+.canvas{position:relative;height:28px;overflow:hidden;border-radius:5px}
+.canvas i,.canvas .blank{position:absolute;top:0;bottom:0}
+.canvas .blank{background:var(--blank);border-radius:5px}
+.comparison .legend{margin:15px 0 0 51px}
+.warning{background:#fff3d5;color:#795116;font-size:15px;border-radius:10px;padding:12px 15px;margin:14px 0}
+table{border-collapse:collapse;table-layout:fixed;width:100%;text-align:right;font-size:15px}
+th:first-child{text-align:left;width:34%}
+th{font-weight:550}
+td,th{padding:6px 9px;overflow-wrap:anywhere}
+tbody tr{border-top:1px solid #e5eaf2}
+thead{color:var(--muted);font-size:14px;background:var(--fog)}
+tbody tr:first-child{background:#f5f8ff}
+tbody tr:first-child>*{font-weight:700}
+td:last-child{font-weight:650}
+td small,th small{color:var(--muted);font-weight:500;margin-left:5px}
+.note{margin:12px 0}
+summary{font-weight:600;color:var(--blue);padding:8px 0;cursor:pointer}
+details{border-top:1px solid var(--stroke);padding-top:5px}
+.follow small{margin-left:auto}
+.result h2+button{margin-top:22px}
+.search,.pages,.turnList button{justify-content:space-between}
+.search{margin:16px 0}
+.search input,.search select{border:1px solid #afbfce;background:#fff;border-radius:7px;font:inherit;color:var(--ink);min-width:0;padding:7px;flex:1}
+.turnList{max-height:50vh;overflow:auto}
+.turnList button{display:grid;grid-template-columns:1fr 1.6fr 1fr 1.2fr;width:100%;padding:9px;font-weight:500;color:var(--ink);text-align:left;gap:5px;font-size:14px}
+.turnList button b:last-child{text-align:right}
+.turnList button:hover,.turnList button[aria-current=true]{background:var(--light);color:var(--blue)}
+.pages{margin-top:10px;font-size:14px}
+progress{width:100%;margin-top:20px}
+.dropping main{outline:3px dashed var(--blue);outline-offset:6px;border-radius:15px}
+@media(max-width:760px){
+  .compareTools{flex-wrap:wrap;gap:8px 14px}
+  .compareTools span{order:2;width:100%;font-size:14px}
+  .sources{gap:12px;padding:12px}
+  .source{gap:10px}
+  .compareLane{grid-template-columns:35px 1fr 75px;gap:7px}
+  .compareLane strong{font-size:14px}
+  .comparison .legend{margin-left:0}
+  .sourceName small{font-size:13px}
+  .follow small{margin-left:0}
+}
+@media(max-width:580px){
+  .sources{display:grid;grid-template-columns:1fr 36px;padding:8px 12px;gap:0 10px}
+  .source{padding:8px 0;gap:8px}
+  .source:first-child{border-bottom:1px solid var(--stroke)}
+  .source:last-child{grid-row:2;grid-column:1}
+  .sourceName{align-items:center;flex:1;flex-direction:row;justify-content:space-between;gap:6px}
+  .turn{font-size:13px;gap:1px}
+  .sourceName small{font-size:12px;min-width:0;flex-basis:45%}
+  .swap{grid-column:2;grid-row:1/3}
+  .letter,.change{width:26px;line-height:26px;font-size:14px;border-radius:6px}
+  .change{height:31px}
+  .compareTools,.compareTools span,.note,.eyeline small,.follow small,.result .eyeline,.warning,thead{font-size:12.5px}
+  .compareTools .home{gap:2px}
+  .result h1{font-size:25px;line-height:1.25}
+  .result .lead{font-size:14px}
+  .comparison{margin:12px 0}
+  .compareLane{grid-template-columns:22px 1fr 56px;gap:6px;margin-bottom:8px}
+  .compareLane strong{font-size:12px}
+  .compareLane>b{font-size:13px;width:22px;line-height:24px}
+  .canvas{height:19px}
+  table{font-size:13px}
+  th:first-child{width:33%}
+  th,td{padding:6px 3px}
+  th small{display:block;font-size:11px;margin-left:0}
+  .follow{font-size:13px}
+  .turnList button{font-size:12.5px;padding:7px 4px}
+  .search{gap:8px}
+  .search input,.search select{font-size:14px}
+  dialog{padding:16px}
+}
+@media(max-width:380px){
+  .compareTools{font-size:12px;gap:8px}
+  .compareTools .go{padding:8px}
+  .compareTools svg{display:none}
+  .sourceName{flex-direction:column;align-items:flex-start;gap:1px}
+  .sourceName small{flex-basis:auto}
+  .turn{font-size:14px}
+  table{font-size:12px}
+  .result h1{font-size:23px}
+  .comparison .legend{gap:7px}
+}
+.result .follow button{margin-left:0}
+@media(max-width:620px){.compareLane strong,.ticks span{overflow-wrap:anywhere}.compareLane .ticks{font-size:10px}}
+@media(max-width:440px){.compareLane .ticks span:nth-child(3),.compareLane .ticks span:nth-child(5){display:none}.compareLane .ticks span:nth-child(4){display:inline}}
+</style>
+</head>
+<body>
+<header><div id="nav"></div></header>
+<main id="view">
+  <noscript><h1>Compare two Codex or Claude Code turns · Waitscope</h1><p>Compare two turns locally. See how call time, overlapping intervals and gaps change on a shared time axis.</p><p>JavaScript is required for local file analysis. See the examples on GitHub.</p>
+    <a href="https://github.com/Yanyadua/waitscope">Waitscope on GitHub</a></noscript>
+</main>
+<input id="file" type="file" accept=".jsonl,.ndjson,.json,.log,application/json,text/plain" hidden>
+<div id="message" role="status" aria-live="polite"></div>
+<dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+<script>'use strict'
+const START_ZH = null
+const PRESETS = [{"version":1,"source":"codex","warnings":{},"turns":[{"ms":120000,"observedMs":120000,"reportedMs":120000,"firstTokenMs":2100,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"read","start":5000,"end":14000,"wallMs":8900},{"kind":"shell","start":18000,"end":82000,"wallMs":62000},{"kind":"web","start":28000,"end":68000,"wallMs":null},{"kind":"mcp","start":39000,"end":79000,"wallMs":39800},{"kind":"write","start":87000,"end":98000,"wallMs":null},{"kind":"shell","start":101000,"end":117000,"wallMs":15900}]},{"ms":41000,"observedMs":41000,"reportedMs":41000,"firstTokenMs":760,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"search","start":2000,"end":5000,"wallMs":null},{"kind":"input","start":9000,"end":31000,"wallMs":null},{"kind":"write","start":33000,"end":37000,"wallMs":null}]},{"ms":46000,"observedMs":20,"reportedMs":46000,"firstTokenMs":1300,"state":"complete","timing":"unplaced","warnings":{"clock":1},"calls":[{"kind":"code","start":null,"end":null,"wallMs":24100}]}]},{"version":1,"source":"codex","warnings":{},"turns":[{"ms":102000,"observedMs":102000,"reportedMs":102000,"firstTokenMs":2000,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"read","start":5000,"end":14000,"wallMs":null},{"kind":"shell","start":18000,"end":82000,"wallMs":null},{"kind":"web","start":28000,"end":68000,"wallMs":null},{"kind":"mcp","start":39000,"end":79000,"wallMs":null},{"kind":"write","start":60000,"end":71000,"wallMs":null},{"kind":"shell","start":73000,"end":97000,"wallMs":null}]}]}]
+const MAX_BYTES = 268435456
+const WORKER = "// The only module that sees transcript records. The output is a closed set of\n// tags, booleans, counts and relative durations. Never propagate a parse error,\n// an absolute time, a call ID, a filename or text from an input record.\nconst limits = Object.freeze({\n  bytes: 256 * 1024 * 1024, lineChars: 16 * 1024 * 1024,\n  records: 500_000, calls: 60_000, turns: 12_000, idChars: 512\n})\nconst maxDuration = 366 * 86_400_000\nconst duration = n => Number.isSafeInteger(n) && n >= 0 && n \u003c= maxDuration ? n : null\nconst validId = s => typeof s === 'string' && s.length > 0 && s.length \u003c= limits.idChars\nconst count = (bag, code, n = 1) => { bag[code] = (bag[code] || 0) + n }\n\nfunction instant(value) {\n  // Require an explicit UTC offset. Never guess the viewer's time zone.\n  if (typeof value !== 'string' || value.length > 48) return null\n  const parts = /^(\\d{4})-(\\d{2})-(\\d{2})T\\d\\d:\\d\\d:\\d\\d(?:\\.[0-9]+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.exec(value)\n  if (!parts || +parts[3] \u003c 1 || +parts[3] > new Date(Date.UTC(+parts[1], +parts[2], 0)).getUTCDate()) return null\n  const n = Date.parse(value)\n  return Number.isFinite(n) ? n : null\n}\n\n// Only stable, generic display names cross the projection boundary. In\n// particular, a private MCP server or tool name must not reach the report.\nconst tools = new Map([\n  ['shell', 'bash shell exec_command shell_command powershell terminal execute_command'],\n  ['read', 'read read_file list_directory ls view_image view'],\n  ['search', 'grep glob grep_files search search_files toolsearch'],\n  ['write', 'edit multiedit write apply_patch notebookedit write_file'],\n  ['web', 'webfetch websearch web_search web_search_call fetch search_query'],\n  ['agent', 'task agent spawn_agent send_input close_agent resume_agent'],\n  ['input', 'askuserquestion request_user_input request_permissions'],\n  ['wait', 'wait wait_agent wait_for_agent write_stdin taskoutput'],\n  ['code', 'exec code_mode'],\n  ['plan', 'update_plan todowrite exitplanmode enterplanmode']\n].flatMap(([kind, names]) => names.split(' ').map(name => [name, kind])))\n\nfunction category(raw) {\n  if (typeof raw !== 'string' || raw.length > 512) return 'other'\n  const name = raw.toLowerCase().replace(/^(functions|collaboration)\\./, '')\n  return name.startsWith('mcp__') ? 'mcp' : tools.get(name) || 'other'\n}\n\n// Codex sometimes emits a separate stopwatch in the tool's response header.\n// It does not establish a start time. Inspect a bounded, anchored prefix only.\n// Never interpret arbitrary tool body text or use a header to move an event.\nfunction headerMs(output) {\n  const value = Array.isArray(output) && output[0]?.type === 'input_text' ? output[0].text : output\n  if (typeof value !== 'string') return null\n  const prefix = value.slice(0, 384).replace(/\\r\\n/g, '\\n')\n  const standard = /^(?:(?:Chunk ID: [a-zA-Z0-9_-]+|Exit code: -?\\d+)\\n)?Wall time: (\\d+(?:\\.\\d+)?) seconds\\n(?=Output:|Process (?:exited|running)|Original token count:|Total output lines:|aborted by user)/\n  const code = /^Script (?:completed|running with cell ID [\\w:.-]+|failed)\\nWall time (\\d+(?:\\.\\d+)?) seconds(?: \\(code-mode [\\d.]+ seconds; overhead -?[\\d.]+ seconds\\))?\\nOutput:/\n  const match = standard.exec(prefix) || code.exec(prefix)\n  return match ? duration(Math.round(Number(match[1]) * 1000)) : null\n}\n\nconst begins = new Set(['task_started', 'turn_started'])\nconst endings = new Set(['task_complete', 'turn_complete', 'turn_aborted'])\nconst invocations = new Set(['function_call', 'custom_tool_call'])\nconst responses = new Set(['function_call_output', 'custom_tool_call_output'])\nconst nativeTools = new Map([\n  ['exec_command_begin', 'shell'], ['patch_apply_begin', 'write'], ['mcp_tool_call_begin', 'mcp']\n])\nconst nativeEnds = new Set(['exec_command_end', 'patch_apply_end', 'mcp_tool_call_end'])\nconst newTrack = () => ({ pending: new Map(), seen: new Set(), pairs: [], warnings: {} })\n\nfunction createReader() {\n  let source = null, turn = null, records = 0, started = 0\n  const warnings = {}, turns = []\n  function select(name) {\n    if (source && source !== name) throw new Error('mixed')\n    source = name\n  }\n  function begin(t, explicit = false, payload = {}) {\n    if (turn) finish(turn.last, turn.explicit ? 'partial' : 'inferred')\n    if (turns.length >= limits.turns) throw new Error('tooManyTurns')\n    turn = {\n      start: t, last: t, explicit, id: validId(payload.turn_id) ? payload.turn_id : null,\n      reportedStart: payload.started_at, main: newTrack(), native: newTrack(), warnings: {}\n    }\n  }\n  function observe(t) {\n    if (!turn) begin(t)\n    if (t \u003c turn.last) count(turn.warnings, 'outOfOrder')\n    turn.last = Math.max(turn.last, t)\n  }\n  function pair(track, id, t, kind = null, wallMs = null) {\n    if (!validId(id)) return count(track.warnings, 'missingId')\n    if (kind !== null) {\n      if (++started > limits.calls) throw new Error('tooManyCalls')\n      if (track.seen.has(id)) {\n        // An ambiguous ID must not be paired with an arbitrary end.\n        track.pending.delete(id)\n        count(track.warnings, 'duplicate')\n        return\n      }\n      track.seen.add(id)\n      track.pending.set(id, { start: t, kind })\n      return\n    }\n    const open = track.pending.get(id)\n    if (!open) return count(track.warnings, 'orphan')\n    track.pending.delete(id)\n    if (open.start > t) return count(track.warnings, 'reversed')\n    track.pairs.push({ ...open, end: t, wallMs })\n  }\n  function finish(t, state, payload = {}) {\n    if (!turn) {\n      if (duration(payload.duration_ms) === null) return count(warnings, 'missingStart')\n      begin(t)\n    }\n    const { start, id, explicit, main, native, warnings: notes } = turn\n    const observedMs = duration(t - start)\n    const reportedMs = duration(payload.duration_ms)\n    const reportedStart = turn.reportedStart ?? payload.started_at\n    const badId = id && validId(payload.turn_id) && payload.turn_id !== id\n    const drift = Number.isInteger(reportedStart) && Math.abs(start - reportedStart * 1000) > 2500\n    const mismatch = reportedMs !== null && (\n      Math.abs(t - start - reportedMs) > Math.max(2000, reportedMs * 0.05) ||\n      (reportedMs >= 100 && t - start \u003c reportedMs / 10)\n    )\n    // Replayed Codex history can have many minutes compressed into a few\n    // milliseconds. Keep its reported total, never invent interval positions.\n    const missingStart = source === 'codex' && !explicit && endings.has(payload.type)\n    if (badId) count(notes, 'turnId')\n    if (drift || mismatch || observedMs === null) count(notes, 'clock')\n    if (missingStart) count(notes, 'missingStart')\n    const conflict = !!(badId || drift || mismatch || observedMs === null || missingStart)\n    const ms = conflict ? (reportedMs ?? observedMs ?? 0) : observedMs\n    const first = duration(payload.time_to_first_token_ms)\n    const firstTokenMs = first !== null && first \u003c= ms ? first : null\n    // Native execution events can be nested inside response items. Never\n    // combine the two tracks. Use the fallback only if no primary pair exists.\n    const track = main.pairs.length || !native.pairs.length ? main : native\n    for (const [key, n] of Object.entries(track.warnings)) count(notes, key, n)\n    if (track.pending.size) count(notes, 'pending', track.pending.size)\n    if (track === native) count(notes, 'fallback')\n    const calls = []\n    for (const pair of track.pairs) {\n      const { kind, wallMs } = pair\n      if (conflict) {\n        calls.push({ kind, start: null, end: null, wallMs })\n        continue\n      }\n      if (pair.start \u003c start || pair.end > t) {\n        count(notes, 'outside')\n        continue\n      }\n      if (pair.end === pair.start) count(notes, 'instant')\n      if (wallMs !== null && wallMs > pair.end - pair.start + 100) count(notes, 'timerLonger')\n      calls.push({ kind, start: pair.start - start, end: pair.end - start, wallMs })\n    }\n    if (!conflict) calls.sort((a, b) => a.start - b.start || b.end - a.end)\n    turns.push({\n      ms, observedMs, reportedMs, firstTokenMs, state, timing: conflict ? 'unplaced' : 'events',\n      warnings: notes, calls\n    })\n    turn = null\n  }\n  function codex(e) {\n    const p = e.payload\n    const k = p?.type\n    const isEvent = e.type === 'event_msg'\n    const relevant = isEvent\n      ? begins.has(k) || endings.has(k) || nativeTools.has(k) || nativeEnds.has(k)\n        || k === 'user_message' || k === 'agent_message'\n      : invocations.has(k) || responses.has(k) || k === 'message'\n    if (!relevant) return\n    select('codex')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (isEvent && begins.has(k)) return begin(t, true, p)\n    if (isEvent && endings.has(k)) return finish(t, k === 'turn_aborted' ? 'aborted' : 'complete', p)\n    // A user message can occur in both tracks. Do not split an explicit\n    // turn, or turn the duplicate prompt in an older rollout into a new turn.\n    const prompt = k === 'user_message' || (k === 'message' && p.role === 'user')\n    if (prompt && !turn?.explicit && (!turn || turn.progress)) return begin(t)\n    // Do not open a turn for the preamble in a rollout.\n    if (!turn && k === 'message' && p.role !== 'assistant' && p.role !== 'user') return\n    observe(t)\n    if (!prompt) turn.progress = true\n    if (invocations.has(k)) pair(turn.main, p.call_id, t, category(p.name))\n    if (responses.has(k)) pair(turn.main, p.call_id, t, null, headerMs(p.output))\n    if (nativeTools.has(k)) pair(turn.native, p.call_id, t, nativeTools.get(k))\n    if (nativeEnds.has(k)) pair(turn.native, p.call_id, t)\n  }\n  function claude(e) {\n    if (e.isSidechain === true || e.isMeta === true || e.isCompactSummary === true) return\n    const end = e.type === 'system' && e.subtype === 'turn_duration'\n    if (!end && (!e.message || (e.type !== 'user' && e.type !== 'assistant'))) return\n    const content = e.message?.content\n    if (!end && !Array.isArray(content) && typeof content !== 'string') return\n    select('claude')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (end) {\n      if (turn) finish(t, 'complete', { duration_ms: e.durationMs })\n      return\n    }\n    const parts = Array.isArray(content) ? content : []\n    const result = parts.some(p => p?.type === 'tool_result')\n    if (e.type === 'user' && !result) return begin(t, true)\n    observe(t)\n    for (const part of parts) {\n      if (part?.type === 'tool_use' && e.type === 'assistant') {\n        pair(turn.main, part.id, t, category(part.name))\n      } else if (part?.type === 'tool_result' && e.type === 'user') {\n        pair(turn.main, part.tool_use_id, t)\n      }\n    }\n  }\n  function line(s) {\n    if (++records > limits.records) throw new Error('tooManyRecords')\n    if (s === null || s.length > limits.lineChars) return count(warnings, 'longLine')\n    if (!s.trim()) return\n    let e\n    try { e = JSON.parse(s) } catch { return count(warnings, 'invalidJson') }\n    if (!e || typeof e !== 'object') return count(warnings, 'invalidJson')\n    if (e.type === 'event_msg' || e.type === 'response_item') codex(e)\n    else claude(e)\n  }\n  function done() {\n    if (turn) finish(turn.last, turn.explicit && source === 'codex' ? 'open' : 'inferred')\n    if (!turns.length) throw new Error('unsupported')\n    return { version: 1, source, warnings, turns }\n  }\n  return { line, done }\n}\n\n// Shared, bounded line reader for File streams in the browser and files/stdin\n// in Node. A giant base64 attachment cannot grow carry without limit.\nasync function readTrace(chunks) {\n  const reader = createReader()\n  const decoder = new TextDecoder()\n  let bytes = 0, carry = '', over = false\n  function append(s) {\n    let start = 0\n    while (start \u003c s.length) {\n      const end = s.indexOf('\\n', start)\n      const until = end \u003c 0 ? s.length : end\n      if (!over) {\n        if (carry.length + until - start > limits.lineChars) {\n          over = true\n          carry = ''\n        } else carry += s.slice(start, until)\n      }\n      if (end \u003c 0) break\n      reader.line(over ? null : carry)\n      start = end + 1\n      carry = ''\n      over = false\n    }\n  }\n  for await (const bytesIn of chunks) {\n    bytes += bytesIn.byteLength\n    if (bytes > limits.bytes) throw new Error('tooLarge')\n    append(decoder.decode(bytesIn, { stream: true }))\n  }\n  append(decoder.decode())\n  if (carry || over) reader.line(over ? null : carry)\n  return reader.done()\n}\n\nconst parseTrace = text => readTrace([new TextEncoder().encode(text)])\n\n\nasync function* bytes(blob) {\n  // slice().arrayBuffer() also works on engines without async File.stream().\n  const size = 512 * 1024\n  let last = 0\n  for (let start = 0; start \u003c blob.size; start += size) {\n    yield new Uint8Array(await blob.slice(start, start + size).arrayBuffer())\n    const progress = Math.floor(100 * Math.min(start + size, blob.size) / blob.size)\n    if (progress !== last) self.postMessage({ progress })\n    last = progress\n  }\n}\nself.onmessage = async ({ data }) => {\n  try {\n    self.postMessage({ trace: await readTrace(bytes(data)) })\n  } catch (e) {\n    const known = ['unsupported', 'mixed', 'tooLarge', 'tooManyTurns', 'tooManyCalls', 'tooManyRecords']\n    self.postMessage({ error: known.includes(e.message) ? e.message : 'unreadable' })\n  }\n}\n"
+// Sweep start/end boundaries once. Durations are integer milliseconds. Spans
+// are half-open, so a call ending at the next call's start never overlaps it.
+function measure(turn) {
+  if (turn.timing !== 'events') return null
+  const edges = []
+  const solo = turn.calls.map(() => 0)
+  let sumMs = 0
+  for (const [i, { start, end }] of turn.calls.entries()) {
+    if (end <= start) continue
+    edges.push([start, i, 1], [end, i, -1])
+    sumMs += end - start
+  }
+  edges.sort((a, b) => a[0] - b[0] || a[2] - b[2])
+
+  const active = new Set()
+  const segments = []
+  let coveredMs = 0, parallelMs = 0, peak = 0, last = 0, longestGap = null
+  function account(end) {
+    if (end === last) return
+    const count = active.size
+    const only = count === 1 ? active.values().next().value : null
+    const segment = { start: last, end, count, only }
+    segments.push(segment)
+    const length = end - last
+    if (only !== null) solo[only] += length
+    if (count > 0) coveredMs += length
+    if (count > 1) parallelMs += length
+    if (!count && (!longestGap || length > longestGap.end - longestGap.start)) {
+      longestGap = segment
+    }
+    peak = Math.max(peak, count)
+    last = end
+  }
+  for (const [time, index, change] of edges) {
+    account(time)
+    if (change > 0) active.add(index)
+    else active.delete(index)
+  }
+  account(turn.ms)
+  return {
+    sumMs, coveredMs, parallelMs, peak, solo, segments, longestGap,
+    uncoveredMs: turn.ms - coveredMs,
+    excessMs: sumMs - coveredMs
+  }
+}
+
+// Keep every other interval fixed. Only parts of the removed tail that were
+// previously covered by this call alone can change the union.
+function shorten(turn, stats, index, percent) {
+  if (!stats || !turn.calls[index] || !Number.isInteger(percent) || percent < 0 || percent > 100) {
+    throw new RangeError('invalidScenario')
+  }
+  const call = turn.calls[index]
+  const cutMs = Math.round((call.end - call.start) * percent / 100)
+  const newEnd = call.end - cutMs
+  const released = []
+  let freedMs = 0
+  for (const s of stats.segments) {
+    if (s.only !== index || s.end <= newEnd) continue
+    const start = Math.max(s.start, newEnd)
+    released.push({ start, end: s.end })
+    freedMs += s.end - start
+  }
+  return { newEnd, cutMs, freedMs, maskedMs: cutMs - freedMs, afterMs: stats.coveredMs - freedMs, released }
+}
+
+function longestCall(turn) {
+  let longest = -1, length = 0
+  if (turn.timing === 'events') {
+    turn.calls.forEach((c, i) => {
+      if (c.end - c.start > length) {
+        longest = i
+        length = c.end - c.start
+      }
+    })
+  }
+  return longest
+}
+
+function defaultTurn(trace) {
+  let index = 0, best = -1
+  // Prefer a measurable call, then a usable clock, then elapsed time.
+  trace.turns.forEach((t, i) => {
+    const tier = longestCall(t) >= 0 ? 2 : Number(t.timing === 'events')
+    const score = tier * 1e12 + t.ms
+    if (score >= best) {
+      index = i
+      best = score
+    }
+  })
+  return index
+}
+
+
+const kinds = {
+  shell: ['Shell', '终端', '#2854d9'], read: ['Read', '读取', '#08857f'],
+  search: ['Search', '搜索', '#257889'], web: ['Web', '网络', '#048d81'],
+  write: ['Edit', '编辑', '#d6811c'], mcp: ['MCP', 'MCP', '#8460c8'],
+  agent: ['Agent', '子代理', '#8057b9'], input: ['Input', '询问', '#b1583c'],
+  wait: ['Wait', '等待', '#637894'], code: ['Code', '代码', '#3258d3'],
+  plan: ['Plan', '计划', '#986334'], other: ['Other', '其他', '#536678']
+}
+const sourceName = source => source === 'codex' ? 'Codex' : 'Claude Code'
+const kindName = (kind, zh) => kinds[kind][zh ? 1 : 0]
+const stateName = (state, zh) => ({
+  complete: ['Complete', '已结束'], partial: ['Partial', '边界不全'],
+  inferred: ['Last event', '止于末条事件'], open: ['Open', '未结束'],
+  aborted: ['Interrupted', '已中断']
+})[state][zh ? 1 : 0]
+
+function time(ms, zh = false) {
+  if (ms == null) return '—'
+  if (ms > 0 && ms < 1000) return ms + (zh ? '毫秒' : 'ms')
+  if (ms >= 600000) {
+    const total = Math.round(ms / 1000)
+    const h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60
+    return [h && h + (zh ? '时' : 'h'), m && m + (zh ? '分' : 'm'), s && s + (zh ? '秒' : 's')].filter(Boolean).join(zh ? '' : ' ')
+  }
+  return Number((ms / 1000).toFixed(ms < 10000 ? 3 : 2)) + (zh ? '秒' : 's')
+}
+
+// A CSS node per edge can freeze the page on traces with tens of thousands
+// of calls. For very dense traces only, snap positions to a visual pixel grid.
+// The measurement and the what-if calculation always use the original segments.
+function bands(segments, ms, columns = 1600) {
+  if (segments.length <= columns || !ms) return segments
+  const snap = n => Math.round(Math.round(n / ms * columns) * ms / columns)
+  const out = []
+  for (const s of segments) {
+    const start = snap(s.start), end = snap(s.end)
+    if (start === end) continue
+    const last = out.at(-1)
+    if (last && last.end === start && last.count === s.count) last.end = end
+    else out.push({ start, end, count: s.count })
+  }
+  return out
+}
+function tick(ms, zh = false) {
+  if (ms < 1000) return time(ms, zh)
+  if (ms < 60000) return time(Math.round(ms / 100) * 100, zh)
+  if (ms < 600000) return time(Math.round(ms / 1000) * 1000, zh)
+  const seconds = Math.round(ms / 1000)
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0')
+}
+
+function headline(t, s, zh) {
+  const f = n => time(n, zh)
+  if (!s) return zh ? '这轮的时间记录不一致' : 'This turn has conflicting timestamps'
+  if (!s.coveredMs) return zh ? '没有可定位的工具耗时' : 'No timed calls in this turn'
+  if (!s.excessMs) {
+    if (t.calls.filter(c => c.end > c.start).length === 1) {
+      return zh ? '一项调用占用 ' + f(s.coveredMs) : 'One call covered ' + f(s.coveredMs)
+    }
+    return zh ? '调用依次进行，共占 ' + f(s.coveredMs) : 'Calls ran in sequence for ' + f(s.coveredMs)
+  }
+  return zh ? '调用共计 ' + f(s.sumMs) + '，去重后 ' + f(s.coveredMs) : f(s.sumMs) + ' of calls fit into ' + f(s.coveredMs)
+}
+
+function summary(trace, index, zh = false, selected, percent = 50) {
+  const t = trace.turns[index], s = measure(t), f = n => time(n, zh)
+  const turnNo = trace.number ?? index + 1
+  const out = ['**Waitscope · ' + sourceName(trace.source) + ' · ' + (zh ? '第 ' + turnNo + ' 轮' : 'Turn ' + turnNo) + '**',
+    headline(t, s, zh), '']
+  const row = (en, cn, value) => out.push('- ' + (zh ? cn : en) + ' · **' + value + '**')
+  row('Boundary', '轮次状态', stateName(t.state, zh))
+  row('Event span', '事件跨度', f(t.observedMs))
+  if (t.reportedMs != null) row('Reported duration', '客户端报告时长', f(t.reportedMs))
+  if (t.firstTokenMs != null) row('Reported first token', '首个词元时间', f(t.firstTokenMs))
+  row('Paired calls', '配对调用数', t.calls.length)
+  if (s) {
+    row('Call sum', '调用总和', f(s.sumMs))
+    row('Covered', '调用覆盖', f(s.coveredMs))
+    row('At least two open', '并行时长', f(s.parallelMs))
+    row('No paired call', '无配对调用', f(s.uncoveredMs))
+    row('Peak open calls', '峰值并行数', s.peak)
+    const i = selected ?? longestCall(t)
+    if (i >= 0) {
+      const c = t.calls[i]
+      row(selected == null ? 'Longest call' : 'Selected call', selected == null ? '最长调用' : '所选调用', '#' + (i + 1) + ' ' + kindName(c.kind, zh) + '  ' + f(c.end - c.start))
+      row('Only this call open', '仅此调用覆盖', f(s.solo[i]))
+      if (c.wallMs != null) row('Reported tool timer', '工具自报时长', f(c.wallMs))
+      row('Coverage reduction at ' + percent + '% trim, fixed starts', '起点不变，缩短 ' + percent + '% 后覆盖减少', f(shorten(t, s, i, percent).freedMs))
+    }
+  }
+  if (Object.keys(t.warnings).length || Object.keys(trace.warnings).length) {
+    const counts = [...Object.entries(trace.warnings), ...Object.entries(t.warnings)].map(([k, n]) => k + ' × ' + n)
+    row('Data notes', '数据提示', counts.join(', '))
+  }
+  out.push('', zh ? '调用跨度可能含等待。未覆盖的时间无法直接归因。' : 'Call spans can include waiting. Uncovered time has no inferred cause.')
+  return out.join('\n') + '\n'
+}
+
+function asJson(trace, index) {
+  const turns = trace.turns.flatMap((t, i) => {
+    if (index != null && i !== index) return []
+    const s = measure(t)
+    const stats = s && {
+      sumMs: s.sumMs, coveredMs: s.coveredMs, parallelMs: s.parallelMs,
+      excessMs: s.excessMs, uncoveredMs: s.uncoveredMs, peak: s.peak,
+      soloMs: s.solo, longestGapMs: s.longestGap ? s.longestGap.end - s.longestGap.start : 0
+    }
+    return [{ number: i + 1, ...t, stats }]
+  })
+  return JSON.stringify({ ...trace, turns }, null, 2) + '\n'
+}
+
+const mark = '<rect width="36" height="36" rx="10" fill="#254dda"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M8 11v9m6.7-4v10m6.6-16v10m6.7-4v10"/></g>'
+
+// The same SVG is generated by the browser, CLI, and the README build.
+// All strings below come from fixed labels or numbers in the projection.
+function timelineSvg(trace, index, zh = false, selected, percent = 50) {
+  const t = trace.turns[index], stats = measure(t), f = n => time(n, zh)
+  const pick = (en, cn) => zh ? cn : en
+  const chosen = selected ?? longestCall(t)
+  const focus = stats && chosen >= 0 ? shorten(t, stats, chosen, percent) : null
+  const indices = t.calls.map((_, i) => i)
+  if (indices.length > 10) {
+    indices.sort((a, b) => {
+      const weight = i => i === chosen ? Infinity : t.calls[i].end - t.calls[i].start
+      return weight(b) - weight(a)
+    })
+    indices.length = 10
+    indices.sort((a, b) => a - b)
+  }
+  const rows = stats ? indices.length : 0
+  const maxId = indices.reduce((max, i) => Math.max(max, i + 1), 0)
+  const height = 358 + rows * 42
+  const spans = [], ink = '#142c3c', grey = '#50657a', blue = '#254dda'
+  const rnd = n => Math.round(n * 100) / 100
+  const rect = (x, y, w, h, color, r = 0) => spans.push('<rect x="' + rnd(x) + '" y="' + y + '" width="' + rnd(w) + '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>')
+  const txt = (x, y, str, size, weight = 500, color = ink, align = 'start') => {
+    spans.push('<text x="' + rnd(x) + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '" fill="' + color + '" text-anchor="' + align + '">' + str + '</text>')
+  }
+  const pos = n => 198 + n * 728 / (t.ms || 1)
+  const band = (a, b, y, h, color, r = 0) => {
+    if (b > a) rect(pos(a), y, Math.max(0.7, pos(b) - pos(a)), h, color, r)
+  }
+  rect(0, 0, 1080, height, '#f4f7fc', 18)
+  rect(14, 14, 1052, height - 28, '#fff', 13)
+  spans.push('<g transform="translate(46 38)">' + mark + '</g>')
+  txt(94, 65, 'Waitscope', 26, 750)
+  txt(1032, 63, sourceName(trace.source) + '   /   ' + pick('Turn ', '轮次 ') + (trace.number ?? index + 1) + '   /   ' + stateName(t.state, zh), 18, 550, grey, 'end')
+  const title = headline(t, stats, zh)
+  txt(46, 125, title, title.length > 41 || (zh && title.length > 26) ? 32 : 39, 720)
+  const subtitle = stats ? [
+    f(t.ms) + pick(' elapsed', ' 总时长'),
+    f(stats.parallelMs) + pick(' with overlapping calls', ' 有并行调用'),
+    f(stats.uncoveredMs) + pick(' with no paired call', ' 无配对调用')
+  ] : [pick('Reported duration  ', '报告时长  ') + f(t.reportedMs), pick('Event span  ', '事件跨度  ') + f(t.observedMs)]
+  txt(46, 160, subtitle.join('     /     '), subtitle.join('').length > 74 ? 16 : 19, 500, grey)
+  if (stats) {
+    for (let i = 0; i <= 4; i++) {
+      const n = t.ms * i / 4
+      if (!n && i) continue
+      rect(pos(n), 209, 1, 36 + rows * 42, '#e1e8f1')
+      txt(pos(n), 199, tick(Math.round(n), zh), 15, 500, grey, i === 4 ? 'end' : i === 0 ? 'start' : 'middle')
+    }
+    txt(46, 235, pick('Coverage', '调用覆盖'), 18, 650)
+    rect(198, 217, 728, 18, '#e3eaf2')
+    for (const s of bands(stats.segments, t.ms)) {
+      if (s.count) band(s.start, s.end, 217, 18, s.count > 1 ? 'url(#overlap)' : '#778fc3')
+    }
+    for (const r of bands(focus?.released ?? [], t.ms)) band(r.start, r.end, 217, 18, '#ffc468')
+    txt(1032, 234, f(stats.coveredMs), f(stats.coveredMs).length > 9 ? 13 : 18, 650, ink, 'end')
+    for (const [row, i] of indices.entries()) {
+      const c = t.calls[i], y = 274 + row * 42, on = chosen === i
+      if (on) rect(34, y - 25, 1012, 38, '#eef3ff', 6)
+      txt(46, y, String(i + 1).padStart(2, '0'), 15, 500, grey)
+      txt(maxId > 999 ? 109 : 90, y, kindName(c.kind, zh), maxId > 999 ? 15 : 18, on ? 700 : 550, on ? blue : ink)
+      band(c.start, c.end, y - 16, 19, kinds[c.kind][2], 4)
+      if (on && focus) band(focus.newEnd, c.end, y - 16, 19, 'url(#trim)', 2)
+      txt(1032, y, f(c.end - c.start), f(c.end - c.start).length > 9 ? 13 : 18, on ? 700 : 500, on ? blue : ink, 'end')
+    }
+  } else {
+    txt(46, 219, pick('Timeline withheld. Tool positions are unreliable.', '时间戳不可靠，已停用时间轴。'), 21, 600)
+  }
+  const footer = height - 80
+  if (focus) {
+    const name = kindName(t.calls[chosen].kind, zh) + ' #' + (chosen + 1)
+    const conclusion = zh ? name + ' 缩短 ' + percent + '%，调用覆盖减少 ' + f(focus.freedMs) :
+      'Shorten ' + name + ' by ' + percent + '%   /   ' + f(focus.freedMs) + ' less coverage'
+    txt(46, footer, conclusion, 22, 700, blue)
+  } else {
+    txt(46, footer, pick('No timed call to shorten.', '没有可模拟的计时调用。'), 19, 600, grey)
+  }
+  const flag = (rows < t.calls.length && stats ? pick('Selected rows only. ', '仅显示部分调用。') : '')
+    + (Object.keys(t.warnings).length || Object.keys(trace.warnings).length ? pick('Data notes present. ', '存在数据提示。') : '')
+  const note = focus ? pick('Fixed starts. Actual time saved is unknown.', '起点不变。无法据此预测实际提速。') : pick('Only observed timings are included.', '仅包含可观测的计时。')
+  txt(46, footer + 35, flag + note, flag.length > 25 ? 14 : 16, 500, grey)
+  txt(1032, footer + 35, 'yanyadua.github.io/waitscope', 16, 550, grey, 'end')
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + height + '" viewBox="0 0 1080 ' + height + '" role="img" aria-labelledby="title">' +
+    '<title id="title">Waitscope · ' + title + '</title><defs>' +
+    '<pattern id="overlap" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#233f7a"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#6886bc" stroke-width="2"/></pattern>' +
+    '<pattern id="trim" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#fff" fill-opacity=".74"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#fff" stroke-width="2"/></pattern>' +
+    '</defs><g font-family="Avenir Next,system-ui,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">' +
+    spans.join('\n') + '</g></svg>\n'
+}
+
+const strokes = {
+  open: 'M4 18v2h16v-2M12 16V3m-5 5 5-5 5 5',
+  save: 'M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5',
+  next: 'm9 6 6 6-6 6', prev: 'm15 6-6 6 6 6', down: 'm6 9 6 6 6-6',
+  close: 'M6 6l12 12M18 6 6 18',
+  link: 'M13 5h6v6M18.5 5.5 7 17M10 5H5v14h14v-5',
+  copy: 'M9 9h11v12H9zM15 6V3H4v12h2',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+  check: 'm4 12 5 5L20 6',
+  help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-1 .6-1.2 1.1-1.2 2.3M12 16.5v.1',
+  alert: 'M12 3 2 20h20L12 3Zm0 6v5m0 3v.1',
+  shell: 'm4 6 6 6-6 6m8 0h8',
+  code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16',
+  read: 'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4',
+  write: 'M4 16 17 3l4 4L8 20l-5 1 1-5Zm10-10 4 4',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  web: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
+  mcp: 'M8 7V3m8 4V3M5 7h14v3a7 7 0 0 1-14 0Zm7 10v4',
+  agent: 'M8 5a3 3 0 1 0 0 .1M5 8v9h5m6-1a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 11h11m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  input: 'M3 4h18v13H9l-5 4v-4H3ZM8 10h8',
+  wait: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+  plan: 'M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1',
+  other: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
+  sliders: 'M3 8h3m4 0h11M3 16h10m4 0h4M6 6h4v4H6zm7 8h4v4h-4z',
+  wave: 'M3 12h3l3-8 5 16 3-8h4',
+  play: 'M7 4v16l13-8Z', chart: 'M4 5h7M8 12h12M4 19h13'
+}
+const icon = (name, size = 17) =>
+  '<svg aria-hidden="true" focusable="false" width="' + size + '" height="' + size +
+  '" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+  (strokes[name] || strokes.other) + '"/></svg>'
+
+
+const repo = 'https://github.com/Yanyadua/waitscope'
+const site = 'https://yanyadua.github.io/waitscope/'
+const feedback = repo + '/issues/new?template=feedback.yml'
+const $ = id => document.getElementById(id)
+const loc = new URLSearchParams(location.search).get('lang')
+let zh = START_ZH ?? (loc === 'zh' || (loc !== 'en' && /^zh/i.test(navigator.language)))
+const l = (en, cn) => zh ? cn : en
+const f = ms => time(ms, zh)
+const language = () => zh ? 'zh' : 'en'
+const appLink = () => site + '?lang=' + language()
+const compareLink = () => site + 'compare/?lang=' + language()
+const puzzleLink = () => site + 'try/' + (zh ? 'zh/' : '')
+const brand = '<svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">' + mark + '</svg>Waitscope'
+const external = (url, label) =>
+  `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}${icon('link',15)}</a>`
+
+function navigation(detail, second, toggle) {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+  $('nav').innerHTML = `<div class="who"><a href="${appLink()}" class="brand">${brand}</a>
+    <span class="sub">${detail}</span></div><div class="navlinks">
+    <button id="lang" lang="${zh?'en':'zh-CN'}">${l('中文','English')}</button>
+    ${second}${external(repo,'GitHub')}</div>`
+  $('lang').onclick = () => {
+    zh = !zh
+    toggle()
+    $('lang').focus({preventScroll:true})
+  }
+}
+
+let timeout
+function announce(text) {
+  clearTimeout(timeout)
+  $('message').textContent = text
+  timeout = setTimeout(() => { $('message').textContent = '' }, 3400)
+}
+
+function showDialog(title, body) {
+  const modal = $('modal')
+  modal.innerHTML = `<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>
+    <button id="close" aria-label="${l('Close','关闭')}">${icon('close',20)}</button></div>${body}`
+  $('close').onclick = () => modal.close()
+  if (!modal.open) modal.showModal()
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text)
+    announce(l('Copied','已复制'))
+  } catch {
+    showDialog(label, '<textarea id="manual" rows="9" readonly aria-labelledby="dialogTitle"></textarea>')
+    $('manual').value = text
+    $('manual').select()
+  }
+}
+
+
+// Use only the projection from trace.mjs. Never match calls across logs by
+// name, argument, order or ID. Each side is an independently selected turn.
+const measures = [
+  ['elapsedMs','Elapsed','整轮用时'],
+  ['coveredMs','Covered by calls','调用覆盖'],
+  ['uncoveredMs','No paired call','无调用覆盖'],
+  ['sumMs','Sum of spans','调用跨度总和'],
+  ['excessMs','Double counting','重复计时'],
+  ['parallelMs','At least two calls','并行时长'],
+  ['longestGapMs','Longest gap','最长空档'],
+  ['firstTokenMs','First token','首个词元'],
+  ['pairs','Paired calls','已配对调用'],
+  ['peak','Peak concurrency','并发峰值']
+]
+
+function describeSide(trace, index) {
+  if (!Number.isInteger(index) || !trace.turns[index]) throw new RangeError('invalidTurn')
+  const t = trace.turns[index], s = measure(t)
+  const notes = [trace.warnings,t.warnings].reduce((n,bag) =>
+    n + Object.values(bag).reduce((a,b)=>a+b,0),0)
+  const groups = new Map()
+  if (s) for (const c of t.calls) {
+    const group = groups.get(c.kind) ?? {count:0, sumMs:0}
+    group.count++
+    group.sumMs += c.end - c.start
+    groups.set(c.kind,group)
+  }
+  const values = {
+    elapsedMs:s ? t.ms : null,
+    coveredMs:s?.coveredMs ?? null, uncoveredMs:s?.uncoveredMs ?? null,
+    sumMs:s?.sumMs ?? null, excessMs:s?.excessMs ?? null,
+    parallelMs:s?.parallelMs ?? null, peak:s?.peak ?? null,
+    pairs:t.calls.length, firstTokenMs:s ? t.firstTokenMs : null,
+    longestGapMs:s ? (s.longestGap ? s.longestGap.end-s.longestGap.start : 0) : null
+  }
+  return {source:trace.source, number:index+1, state:t.state, notes, values, groups,
+    segments:s?.segments ?? null, reportedMs:t.reportedMs, observedMs:t.observedMs}
+}
+
+function compareTurns(traceA, indexA, traceB, indexB) {
+  const a = describeSide(traceA,indexA), b = describeSide(traceB,indexB)
+  const available = a.segments !== null && b.segments !== null
+  const same = traceA === traceB && indexA === indexB
+  const caution = same || a.source !== b.source || [a,b].some(s => s.state !== 'complete' || s.notes)
+  const status = !available ? 'unplaced' : caution ? 'observed' : 'complete'
+  const delta = {}
+  for (const [field] of measures) {
+    const left = a.values[field], right = b.values[field]
+    delta[field] = !available || left == null || right == null ? null : right-left
+  }
+  const categories = []
+  if (available) for (const kind of new Set([...a.groups.keys(),...b.groups.keys()])) {
+    const first = a.groups.get(kind) ?? {count:0,sumMs:0}
+    const second = b.groups.get(kind) ?? {count:0,sumMs:0}
+    categories.push({kind,first,second,change:second.sumMs-first.sumMs})
+  }
+  categories.sort((x,y)=>Math.abs(y.change)-Math.abs(x.change))
+  return {a,b,same,status,delta,categories}
+}
+
+function shownValue(field,value,zh,change=false) {
+  if (value == null) return '—'
+  const sign = value < 0 ? '−' : value > 0 && change ? '+' : ''
+  const size = Math.abs(value)
+  return sign + (field.endsWith('Ms') ? time(size,zh) : String(size))
+}
+
+function comparisonTitle(report,zh) {
+  const {status,delta,same} = report
+  if (status === 'unplaced') return zh ? '时间戳冲突，无法可靠对比' : 'Conflicting timestamps prevent comparison'
+  if (same) return zh ? '两侧选中了同一轮' : 'Both sides show the same turn'
+  const n = delta.elapsedMs
+  const lead = status === 'complete' ? (zh?'整轮用时':'Elapsed time') : (zh?'已观察到的时长':'Observed duration')
+  if (!n) return lead + (zh?'相同':' is unchanged')
+  return lead + (n<0 ? (zh?'减少 ':' fell by ') : (zh?'增加 ':' rose by ')) + time(Math.abs(n),zh)
+}
+
+function comparisonNotes(report,zh) {
+  const {a,b,status,same} = report
+  const lines = []
+  if (status === 'unplaced') lines.push(zh ?
+    '事件时间与轮次边界不可靠。请另选一轮，未计算差值。' :
+    'The timeline cannot be placed reliably. Pick another turn. Changes are withheld.')
+  if (same) lines.push(zh?'可切换其中一侧的轮次或文件。':'Choose another turn or file on either side.')
+  if (a.source !== b.source) lines.push(zh?'两个客户端记录轮次边界的方式不同。':'The clients can record different turn boundaries.')
+  if ([a,b].some(s=>s.state!=='complete')) lines.push(zh?
+    '至少一轮没有正常结束标记，时间只算到最后记录。':'At least one turn has no normal finish. Durations stop at the last observed event.')
+  if (a.notes || b.notes) lines.push(zh?
+    `数据提示数量为 A ${a.notes} 项，B ${b.notes} 项。缺失或异常记录可能影响数值。` :
+    `Data notes for A and B total ${a.notes} and ${b.notes} respectively. Missing or inconsistent events may affect the measurements.`)
+  return lines
+}
+
+// Markdown renders aggregates and generic categories only. Per-call positions,
+// raw spans, arguments and user-controlled names are intentionally excluded.
+function comparisonSummary(report,zh=false,demo=false) {
+  const l = (en,cn)=>zh?cn:en
+  const {a,b,delta,categories}=report
+  const lines = ['## Waitscope · '+comparisonTitle(report,zh),'']
+  if (demo) lines.push(l('Synthetic example','合成示例'),'')
+  for (const [letter,s] of [['A',a],['B',b]]) {
+    lines.push('- '+letter+' · '+sourceName(s.source)+' · '+(zh?'第 '+s.number+' 轮':'Turn '+s.number)+' · '+stateName(s.state,zh))
+  }
+  lines.push('',...comparisonNotes(report,zh),'',
+    l('| Metric | A | B | B − A |','| 指标 | A | B | B − A |'),'| --- | ---: | ---: | ---: |')
+  for (const [k,en,cn] of measures) {
+    lines.push('| '+[l(en,cn),shownValue(k,a.values[k],zh),shownValue(k,b.values[k],zh),
+      shownValue(k,delta[k],zh,true)].join(' | ')+' |')
+  }
+  if (categories.length) {
+    lines.push('',l('| Category | A sum | B sum | B − A |','| 类型 | A 跨度总和 | B 跨度总和 | B − A |'),'| --- | ---: | ---: | ---: |')
+    for (const g of categories) lines.push('| '+[kindName(g.kind,zh),time(g.first.sumMs,zh),
+      time(g.second.sumMs,zh),shownValue('sumMs',g.change,zh,true)].join(' | ')+' |')
+  }
+  lines.push('',l('Each millisecond counts once in coverage. Category sums can overlap. No causal attribution.',
+    '覆盖时间按并集合并。各类调用的跨度可能重叠，无法从日志直接判断用时变化的原因。'))
+  return lines.join('\n')+'\n'
+}
+
+// The two selectors reference projected traces, never File objects or filenames.
+// The first personal import always replaces both synthetic sides together.
+let slots, demo, worker, target
+const sides = ['A','B']
+const selectedSide = (trace, index, file) => ({trace,index,file})
+const chosenTurn = side => side.trace.turns[side.index]
+const tag = side => demo ? l('Sample ','样例 ')+side.file : l('File ','文件 ')+side.file
+const reset = () => {
+  demo = true
+  slots = PRESETS.map((trace,i) => selectedSide(trace,0,i+1))
+  renderCompare()
+}
+function replaceFiles(traces, side) {
+  // Commit a two-file selection atomically after both workers succeed.
+  if (traces.length === 2) {
+    slots=traces.map((trace,i)=>selectedSide(trace,0,i+1))
+  } else if (!demo && side != null) {
+    const file = slots[1-side]?.file===1 ? 2 : 1
+    slots[side]=selectedSide(traces[0],0,file)
+  } else {
+    const one=traces[0]
+    slots=[selectedSide(one,0,1),one.turns.length>1?selectedSide(one,1,1):null]
+  }
+  demo=false
+  renderCompare()
+}
+
+const modal=$('modal')
+const elapsed = t => t.timing==='events' ? t.ms : null
+function pickTurn(side) {
+  const {trace,index}=slots[side]
+  showDialog(l('Choose a turn for ','选择轮次 · ')+sides[side],`
+    <div class="search"><input type="search" id="find" inputmode="numeric" aria-label="${l('Turn number','轮次编号')}" placeholder="${l('Turn number','轮次编号')}">
+      <select id="sort" aria-label="${l('Order','排序')}"><option value="index">${l('Log order','文件顺序')}</option><option value="elapsed">${l('Longest first','耗时最长')}</option></select></div>
+    <div class="turnList" id="list"></div><div class="pages" id="pages"></div>`)
+  const size=20
+  let page=Math.floor(index/size)
+  let order=trace.turns.map((t,i)=>({i,ms:elapsed(t),count:t.calls.length,state:t.state}))
+  function draw() {
+    const filter=$('find').value.trim()
+    const rows=filter?order.filter(r=>String(r.i+1).startsWith(filter)):order
+    const n=Math.ceil(rows.length/size)
+    $('list').innerHTML=rows.slice(page*size,page*size+size).map(r=>`<button data-turn="${r.i}" aria-current="${r.i===index}">
+      <b>#${r.i+1}</b><span>${r.ms==null?l('Clock conflict','计时冲突'):stateName(r.state,zh)}</span>
+      <span>${r.count} ${l('calls','次')}</span><b>${f(r.ms)}</b></button>`).join('') || l('No matching turns','未找到对应轮次')
+    $('list').scrollTop=0
+    $('pages').innerHTML=n<=1?'':`<button id="earlier" ${page?'':'disabled'}>${l('Previous','上一页')}</button>${page+1} / ${n}<button id="later" ${page+1<n?'':'disabled'}>${l('Next','下一页')}</button>`
+    if(n>1) {
+      $('earlier').onclick=()=>{page--;draw()}
+      $('later').onclick=()=>{page++;draw()}
+    }
+  }
+  $('list').onclick=e=>{
+    const row=e.target.closest('button[data-turn]')
+    if (!row) return
+    slots[side].index=Number(row.dataset.turn)
+    modal.close()
+    renderCompare()
+    $('pick'+side).focus({preventScroll:true})
+  }
+  $('find').oninput=()=>{page=0;draw()}
+  $('sort').onchange=()=>{
+    order.sort((x,y)=>$('sort').value==='index'?x.i-y.i:(y.ms??-1)-(x.ms??-1)||x.i-y.i)
+    page=0
+    draw()
+  }
+  draw()
+  $('list').querySelector('[aria-current="true"]')?.scrollIntoView({block:'nearest'})
+}
+
+function selector(side) {
+  const s=slots[side], key=sides[side]
+  const change = l('Replace ','更换 ')+key
+  const title = s ? tag(s)+' · '+sourceName(s.trace.source) : l('Add second file','添加第二份文件')
+  const controls = s ? `<button id="pick${side}" class="turn" aria-haspopup="dialog" data-side="${side}" data-cmd="pick">
+    ${zh?'第 '+(s.index+1)+' 轮':'Turn '+(s.index+1)} / ${s.trace.turns.length} ${icon('down',15)}</button>` : ''
+  return `<div class="source">
+    <b class="letter">${key}</b><div class="sourceName"><small>${title}</small>${controls}</div>
+    ${demo?'':`<button class="change" data-cmd="replace" data-side="${side}" aria-label="${change}" title="${change}">${icon('open',19)}</button>`}
+  </div>`
+}
+
+function chart(report) {
+  const max=Math.max(report.a.values.elapsedMs,report.b.values.elapsedMs)
+  const scale = ms=> (max ? ms/max*100 : 0).toFixed(6)+'%'
+  const axis = max ? Array.from({length:7},(_,i)=>`<span title="${Math.round(max*i/6)} ms">${tick(Math.round(max*i/6),zh)}</span>`).join('') : '<span>0</span>'
+  const lane=(s,label)=>{
+    const blocks=bands(s.segments,s.values.elapsedMs).filter(r=>r.count>0).map(r=>
+      `<i class="${r.count>1?'parallel':'single'}" style="left:${scale(r.start)};width:${scale(r.end-r.start)}"
+      title="${f(r.start)} – ${f(r.end)} · ×${r.count}"></i>`).join('')
+    return `<div class="compareLane"><b>${label}</b>
+      <div class="canvas"><div class="blank" style="width:${scale(s.values.elapsedMs)}"></div>${blocks}</div>
+      <strong title="${s.values.elapsedMs} ms">${f(s.values.elapsedMs)}</strong></div>`
+  }
+  return `<section class="comparison" aria-label="${l('Same time scale, relative to each start','每轮从零开始，时间刻度相同')}">
+    <div class="compareLane"><div></div><div class="ticks">${axis}</div></div>
+    ${lane(report.a,'A')}${lane(report.b,'B')}
+    <div class="legend"><span><i class="single"></i>${l('One call','单个调用')}</span>
+      <span><i class="parallel"></i>${l('Parallel','多个调用重叠')}</span>
+      <span><i class="empty"></i>${l('Gap','空档')}</span></div></section>`
+}
+function row(label,field,left,right,delta) {
+  const cell=(value,sign=false)=>`<td ${value!=null&&field.endsWith('Ms')?'title="'+value+' ms"':''}>${shownValue(field,value,zh,sign)}</td>`
+  return `<tr><th scope="row">${label}</th>${cell(left)}${cell(right)}${cell(delta,true)}</tr>`
+}
+function table(name, rows) {
+  return `<table><thead><tr><th scope="col">${name}</th><th scope="col">A</th><th scope="col">B</th>
+    <th scope="col">B − A</th></tr></thead><tbody>${rows}</tbody></table>`
+}
+function breakdown(report) {
+  const {a,b,delta,categories}=report
+  const main=measures.map(([k,en,cn])=>row(l(en,cn),k,a.values[k],b.values[k],delta[k])).join('')
+  const groups=categories.map(g=>row(`${kindName(g.kind,zh)} <small>${g.first.count} → ${g.second.count}</small>`,
+    'sumMs',g.first.sumMs,g.second.sumMs,g.change)).join('')
+  return `${table(l('Metric','指标'),main)}
+    <p class="note">${l('An interval shared by three calls contributes twice its length to double counting, but only once to parallel time. Dashes mean missing or unreliable values.',
+      '三个调用重叠 1 秒，跨度相加会多算 2 秒，并行时长只增加 1 秒。横线表示缺少可靠数值。')}</p>
+    ${groups?`<details><summary>${l('Break down call time by category','按工具类型查看调用跨度')}</summary>
+      <p class="note">${l('Counts run from A to B. Sums can include overlapping calls. Calls are never matched by content.',
+        '箭头前后为 A 和 B 的调用次数。各类型分别累加跨度，可能重叠。不会根据内容匹配调用。')}</p>
+      ${table(l('Span sum','跨度总和'),groups)}</details>`:''}`
+}
+
+function findings(report) {
+  const {a,b,delta,status}=report
+  const labels=[a,b].map((s,i)=>sides[i]+' · '+stateName(s.state,zh)).join('　')
+  const changes=l('Change in coverage ','覆盖变化 ')+shownValue('coveredMs',delta.coveredMs,zh,true)+
+    l(' and in gaps ','，空档变化 ')+shownValue('uncoveredMs',delta.uncoveredMs,zh,true)
+  const lead=demo && delta.sumMs>0 && delta.coveredMs<0 && delta.uncoveredMs<0 ?
+    l(`The calls add up to ${f(delta.sumMs)} more. After merging overlaps, coverage falls by ${f(-delta.coveredMs)} and gaps shrink by ${f(-delta.uncoveredMs)}.`,
+      `调用跨度相加多了 ${f(delta.sumMs)}。合并重叠后，工具覆盖少了 ${f(-delta.coveredMs)}，空档也少了 ${f(-delta.uncoveredMs)}。`):changes
+  const notes=comparisonNotes(report,zh)
+  return `<div class="eyeline"><span>${demo?icon('play',14)+l('Synthetic example','合成示例'):icon('lock',15)+l('Local only','仅本机')}</span><small>${labels}</small></div>
+    <h1>${comparisonTitle(report,zh)}</h1>
+    ${notes.length?`<div role="note" class="warning">${notes.join(' ')}</div>`:''}
+    ${status!=='unplaced'?`<p class="lead">${lead}</p>${chart(report)}`:
+      `<p class="note">${l('Reported totals','客户端报告用时')}　A ${f(a.reportedMs)}　B ${f(b.reportedMs)}</p>`}
+    ${breakdown(report)}
+    <div class="follow">
+      <button class="go" data-cmd="copy">${icon('copy',16)}${l('Copy comparison','复制对比结果')}</button>
+      <button data-cmd="save">${icon('save',16)}${l('Save Markdown','保存 Markdown')}</button>
+      <small>${l('Review timings before sharing.','分享前请检查计时信息。')}</small>
+    </div>`
+}
+
+function reportForSlots() {
+  return compareTurns(slots[0].trace,slots[0].index,slots[1].trace,slots[1].index)
+}
+function renderCompare() {
+  document.title=l('Compare turns · Waitscope','对比两轮会话 · Waitscope')
+  navigation(l('Compare · Preview','会话对比 · 预览'),`<button id="help">${l('Help','说明')}</button>`,renderCompare)
+  $('help').onclick=help
+  const complete=slots.every(Boolean)
+  $('view').innerHTML=`<div class="compareTools"><button class="go" data-cmd="open">${icon('open')}${l('Open logs','打开日志')}</button>
+    ${demo?`<span>${l('Choose one file with two turns, or two files.','可以打开同一份日志的两轮，或分别选择两份日志。')}</span>`:
+    `<button data-cmd="clear">${icon('close')}${l('Clear logs','清空日志')}</button>`}
+    <a class="home" href="${appLink()}" target="_blank" rel="noreferrer">${l('Single turn','单轮分析')}${icon('link',15)}</a></div>
+    <div class="sources">${selector(0)}
+      <button class="swap" data-cmd="swap" ${complete?'':'disabled'} aria-label="${l('Swap A and B','交换 A 和 B')}" title="${l('Swap A and B','交换 A 和 B')}">⇄</button>
+      ${selector(1)}</div>
+    <article class="result">${complete?findings(reportForSlots()):
+      `<h2>${l('One turn loaded. Choose a second log.','只读到一轮，请再选一份日志。')}</h2>
+      <button class="go" data-cmd="replace" data-side="1">${l('Open file B','打开文件 B')}</button>`}</article>
+    <footer><span>${icon('lock',15)}${l('Files stay in this tab. No assumptions about causes.','文件仅在当前标签页处理。用时差异不能直接归因。')}</span>
+    ${/^https?:$/.test(location.protocol)?`<a href="./index.html" download="waitscope-compare.html">${l('Save offline app','保存离线版')}</a>`:''}
+    ${external(feedback,l('Give feedback','反馈体验'))}</footer>`
+}
+
+function help() {
+  const body=[
+    l('Drop one or two JSONL logs. One file selects its first two turns. Two files select the first turn in each. Use the turn menus to compare the same task. Choose A and B yourself. No matching by prompts or call IDs.',
+      '拖入一份 JSONL 时默认选择前两轮。拖入两份则分别选择第一轮。用轮次菜单选出相同任务。不会按对话、命令或调用标识自动匹配。'),
+    l('The clock starts at zero in each row. The change is B minus A. Elapsed time equals tool coverage plus time without a paired call. Coverage equals the sum of spans minus double counting.',
+      '每轮从零开始，用同一刻度绘制，变化量按 B 减 A 计算。整轮用时等于调用覆盖加空档，覆盖等于跨度总和减去重复计时。'),
+    l('A gap may include model work, human input or missing records. A shorter turn alone cannot prove a prompt change worked. Compare repeated runs of the same task.',
+      '空档可能包含模型处理、等待输入或缺失的记录。仅一次耗时下降无法证明提示词更有效，建议对同一任务重复测试。'),
+    l('Each file is limited to 256 MiB and processed locally. Clear logs to discard the imported projections. The offline app contains only synthetic examples. Copy or save a report to export aggregate timing and category counts.',
+      '每个文件上限 256 MiB，仅本地处理。清空日志会丢弃导入的统计。离线程序只带合成样例。对比摘要只导出聚合计时、来源类型和通用工具分类。')
+  ]
+  showDialog(l('How to compare','如何对比'),body.map(p=>'<p>'+p+'</p>').join(''))
+}
+
+function stop() {
+  worker?.terminate()
+  worker=null
+}
+function loadError(code) {
+  const messages = {
+    tooLarge:l('Each file must be at most 256 MiB.','每份文件不能超过 256 MiB。'),
+    mixed:l('Use separate files for Codex and Claude Code.','Codex 和 Claude Code 日志需要分文件导入。'),
+    unsupported:l('No supported turns. Choose a Codex or Claude Code JSONL log.','未找到可用轮次，请选择 Codex 或 Claude Code 的 JSONL 文件。'),
+    unreadable:l('Cannot read this file locally. Try a different log.','本机读取失败，请换一份日志。'),
+    count:l('Choose one or two JSONL files.','请选择一至两份 JSONL 日志。')
+  }
+  showDialog(l('Could not import logs','导入失败'),'<p>'+(messages[code]||l('Too many events. Try a shorter log.','记录数量超过上限，请换一个较短的会话。'))+'</p>')
+}
+function openFiles(files,side=null) {
+  stop()
+  if(!files.length) return
+  if(files.length>2 || (side!=null && files.length!==1)) return loadError('count')
+  if(files.some(file=>file.size>MAX_BYTES)) return loadError('tooLarge')
+  const results=[]
+  showDialog(l('Reading locally','正在本机读取'),`<progress id="load" max="100" value="0"></progress><p>${l('Close to cancel.','关闭窗口可取消。')}</p>`)
+  function nextFile() {
+    const url=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}))
+    try {
+      const active=worker=new Worker(url)
+      active.onmessage=({data})=>{
+        if(worker!==active || !modal.open) return
+        if(data.progress!=null) {
+          $('load').value=Math.floor((results.length*100+data.progress)/files.length)
+          return
+        }
+        stop()
+        if(data.error) return loadError(data.error)
+        results.push(data.trace)
+        if(results.length<files.length) return nextFile()
+        modal.close()
+        replaceFiles(results,side)
+        announce(l('Log data ready','日志已载入'))
+      }
+      active.onerror=()=>{
+        if (worker!==active || !modal.open) return
+        stop()
+        loadError('unreadable')
+      }
+      active.postMessage(files[results.length])
+    } catch {
+      stop()
+      loadError('unreadable')
+    } finally { URL.revokeObjectURL(url) }
+  }
+  nextFile()
+}
+
+function saveSummary() {
+  const report=comparisonSummary(reportForSlots(),zh,demo)
+  const href=URL.createObjectURL(new Blob([report],{type:'text/markdown;charset=utf-8'}))
+  const link=document.createElement('a')
+  link.href=href
+  link.download='waitscope-compare.md'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(href),10000)
+}
+
+modal.addEventListener('close',()=>{
+  if(!modal.open) { stop(); modal.replaceChildren() }
+})
+$('view').addEventListener('click',event=>{
+  const btn=event.target.closest('button[data-cmd]')
+  if(!btn || btn.disabled) return
+  switch(btn.dataset.cmd) {
+    case 'open':
+    case 'replace':
+      target=btn.dataset.side==null?null:Number(btn.dataset.side)
+      $('file').multiple=target==null
+      $('file').click()
+      break
+    case 'clear': stop(); reset(); announce(l('Logs cleared','已清空日志')); break
+    case 'swap':
+      slots.reverse(); renderCompare()
+      document.querySelector('.swap').focus({preventScroll:true})
+      announce(l('Swapped A and B','已交换 A 和 B')); break
+    case 'pick': pickTurn(Number(btn.dataset.side)); break
+    case 'copy': copyText(comparisonSummary(reportForSlots(),zh,demo),l('Copy comparison','复制对比结果')); break
+    case 'save': saveSummary(); break
+  }
+})
+$('file').addEventListener('change',event=>{
+  const files=Array.from(event.target.files)
+  event.target.value=''
+  openFiles(files,target)
+})
+document.addEventListener('dragover',e=>{
+  if(e.dataTransfer.types.includes('Files')) {
+    e.preventDefault()
+    if(!modal.open) document.body.classList.add('dropping')
+  }
+})
+document.addEventListener('dragleave',e=>{
+  if(!e.relatedTarget) document.body.classList.remove('dropping')
+})
+document.addEventListener('drop',e=>{
+  e.preventDefault()
+  document.body.classList.remove('dropping')
+  if(!modal.open) openFiles(Array.from(e.dataTransfer.files))
+})
+reset()
+</script>
+</body>
+</html>

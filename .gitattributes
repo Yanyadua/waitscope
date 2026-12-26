@@ -1,3 +1,5 @@
 * text=auto eol=lf
 docs/index.html linguist-generated=true
 assets/example.svg linguist-generated=true
+docs/compare/index.html linguist-generated=true
+docs/try/** linguist-generated=true
