@@ -32,7 +32,7 @@ const script = [
   'const DEMOS = ' + JSON.stringify(samples),
   'const MAX_BYTES = ' + limits.bytes,
   'const WORKER = ' + JSON.stringify(worker),
-  await bundle(['measure', 'present', 'icons', 'app'])
+  await bundle(['measure', 'present', 'icons', 'read-local', 'app'])
 ].join('\n')
 if (/<\/script/i.test(script)) throw new Error('Unexpected script delimiter')
 const digest = createHash('sha256').update(script).digest('base64')

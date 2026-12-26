@@ -111,8 +111,8 @@ export function comparisonSummary(report,zh=false,demo=false) {
       shownValue(k,delta[k],zh,true)].join(' | ')+' |')
   }
   if (categories.length) {
-    lines.push('',l('| Category | A sum | B sum | B − A |','| 类型 | A 跨度总和 | B 跨度总和 | B − A |'),'| --- | ---: | ---: | ---: |')
-    for (const g of categories) lines.push('| '+[kindName(g.kind,zh),time(g.first.sumMs,zh),
+    lines.push('',l('| Category | Calls (A → B) | A sum | B sum | B − A |','| 类型 | 次数（A → B） | A 跨度总和 | B 跨度总和 | B − A |'),'| --- | ---: | ---: | ---: | ---: |')
+    for (const g of categories) lines.push('| '+[kindName(g.kind,zh),g.first.count+' → '+g.second.count,time(g.first.sumMs,zh),
       time(g.second.sumMs,zh),shownValue('sumMs',g.change,zh,true)].join(' | ')+' |')
   }
   lines.push('',l('Each millisecond counts once in coverage. Category sums can overlap. No causal attribution.',

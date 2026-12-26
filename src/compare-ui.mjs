@@ -1,3 +1,5 @@
+import { readLocalTrace } from './read-local.mjs'
+
 // The two selectors reference projected traces, never File objects or filenames.
 // The first personal import always replaces both synthetic sides together.
 let slots, demo, worker, target
@@ -14,7 +16,7 @@ function replaceFiles(traces, side) {
   // Commit a two-file selection atomically after both workers succeed.
   if (traces.length === 2) {
     slots=traces.map((trace,i)=>selectedSide(trace,0,i+1))
-  } else if (!demo && side != null) {
+  } else if (!demo && side != null && slots[1-side]) {
     const file = slots[1-side]?.file===1 ? 2 : 1
     slots[side]=selectedSide(traces[0],0,file)
   } else {
@@ -168,6 +170,8 @@ function renderCompare() {
 
 function help() {
   const body=[
+    l('Look for a JSONL log in <code>~/.codex/sessions/</code> by date or <code>~/.claude/projects/</code> by project. Only files you select are read. For offline use, save the app before opening any logs.',
+      'Codex 日志通常按日期放在 <code>~/.codex/sessions/</code>，Claude Code 日志按项目放在 <code>~/.claude/projects/</code>。只读取你选中的 JSONL 文件。需要离线使用时，先保存网页，再断网打开日志。'),
     l('Drop one or two JSONL logs. One file selects its first two turns. Two files select the first turn in each. Use the turn menus to compare the same task. Choose A and B yourself. No matching by prompts or call IDs.',
       '拖入一份 JSONL 时默认选择前两轮。拖入两份则分别选择第一轮。用轮次菜单选出相同任务。不会按对话、命令或调用标识自动匹配。'),
     l('The clock starts at zero in each row. The change is B minus A. Elapsed time equals tool coverage plus time without a paired call. Coverage equals the sum of spans minus double counting.',
@@ -175,7 +179,7 @@ function help() {
     l('A gap may include model work, human input or missing records. A shorter turn alone cannot prove a prompt change worked. Compare repeated runs of the same task.',
       '空档可能包含模型处理、等待输入或缺失的记录。仅一次耗时下降无法证明提示词更有效，建议对同一任务重复测试。'),
     l('Each file is limited to 256 MiB and processed locally. Clear logs to discard the imported projections. The offline app contains only synthetic examples. Copy or save a report to export aggregate timing and category counts.',
-      '每个文件上限 256 MiB，仅本地处理。清空日志会丢弃导入的统计。离线程序只带合成样例。对比摘要只导出聚合计时、来源类型和通用工具分类。')
+      '每个文件上限 256 MiB，仅本地处理。清空日志会丢弃导入的统计。离线程序只带合成样例。导出的摘要包含聚合计时、各类工具调用次数、来源、轮次和数据提示。')
   ]
   showDialog(l('How to compare','如何对比'),body.map(p=>'<p>'+p+'</p>').join(''))
 }
@@ -202,10 +206,8 @@ function openFiles(files,side=null) {
   const results=[]
   showDialog(l('Reading locally','正在本机读取'),`<progress id="load" max="100" value="0"></progress><p>${l('Close to cancel.','关闭窗口可取消。')}</p>`)
   function nextFile() {
-    const url=URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}))
     try {
-      const active=worker=new Worker(url)
-      active.onmessage=({data})=>{
+      const active=worker=readLocalTrace(files[results.length],WORKER,data=>{
         if(worker!==active || !modal.open) return
         if(data.progress!=null) {
           $('load').value=Math.floor((results.length*100+data.progress)/files.length)
@@ -218,17 +220,11 @@ function openFiles(files,side=null) {
         modal.close()
         replaceFiles(results,side)
         announce(l('Log data ready','日志已载入'))
-      }
-      active.onerror=()=>{
-        if (worker!==active || !modal.open) return
-        stop()
-        loadError('unreadable')
-      }
-      active.postMessage(files[results.length])
+      })
     } catch {
       stop()
       loadError('unreadable')
-    } finally { URL.revokeObjectURL(url) }
+    }
   }
   nextFile()
 }

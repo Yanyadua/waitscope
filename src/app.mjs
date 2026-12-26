@@ -1,6 +1,7 @@
 import { measure, longestCall, shorten, defaultTurn } from './measure.mjs'
 import { time, bands, tick, sourceName, headline, kindName, kinds, mark, stateName, summary, timelineSvg } from './present.mjs'
 import { icon } from './icons.mjs'
+import { readLocalTrace } from './read-local.mjs'
 
 // DEMOS, WORKER and MAX_BYTES are compiled into this file by scripts/build.mjs.
 // Only fixed labels, icons and projected numeric measurements enter the DOM.
@@ -323,10 +324,8 @@ function readFile(file) {
   if (file.size > MAX_BYTES) return errorNotice('tooLarge')
   $('notice').hidden = true
   dialog(l('Reading locally','本地读取中'), `<progress max="100" value="0" id="progress"></progress><p>${l('Close to cancel.','关闭此窗口可取消。')}</p>`)
-  const url = URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}))
   try {
-    const active = worker = new Worker(url)
-    active.onmessage = ({ data }) => {
+    const active = worker = readLocalTrace(file, WORKER, data => {
       if (worker !== active) return
       if (data.progress != null) { $('progress').value = data.progress; return }
       stopWorker()
@@ -336,19 +335,12 @@ function readFile(file) {
       use('local')
       $('controls').scrollIntoView({block:'nearest'})
       $('status').textContent = l('Local log ready','本地日志已载入')
-    }
-    active.onerror = () => {
-      if (worker !== active) return
-      stopWorker()
-      $('dialog').close()
-      errorNotice('unreadable')
-    }
-    active.postMessage(file)
+    })
   } catch {
     stopWorker()
     $('dialog').close()
     errorNotice('unreadable')
-  } finally { URL.revokeObjectURL(url) }
+  }
 }
 function download() {
   const svg = timelineSvg(trace,index,zh,selected,cut)

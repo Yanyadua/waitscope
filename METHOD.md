@@ -57,7 +57,7 @@ In the synthetic [A](examples/codex.jsonl) and [B](examples/compare.jsonl) turns
 
 Category rows sum spans, including simultaneous calls. An absent category contributes zero. The displayed counts refer to paired events. The preview shows a dash for an unavailable measurement. It suppresses all differences when timestamps conflict and flags incomplete turns, mixed clients or other data notes. The result describes two observations. To evaluate a change, repeat comparable tasks under similar conditions.
 
-The comparison Markdown contains only aggregate durations, generic tool categories, source families, turn numbers and quality notes. It includes no call-level timestamps or raw names. Check the report before sharing. The downloadable comparison app contains only the built-in examples. Importing a new pair replaces the previous pair only after both files parse successfully.
+The comparison Markdown includes aggregate durations, counts by generic tool category, source families, turn numbers and quality notes. It includes no call-level timestamps or raw names. Check the report before sharing. The downloadable comparison app contains only the built-in examples. Importing a new pair replaces the previous pair only after both files parse successfully.
 
 ## Output and limits
 
@@ -75,5 +75,7 @@ The comparison Markdown contains only aggregate durations, generic tool categori
 The parser accepts at most 256 MiB per file, 500,000 lines, 60,000 call starts including native fallback events, and 12,000 turns. Lines longer than 16 Mi UTF-16 code units are skipped. IDs are limited to 512 code units. Only durations up to 366 days are accepted. Use a smaller excerpt with full turn boundaries when needed.
 
 For readability the browser paginates at 12 calls. SVG includes up to 10 longest calls, keeping the selected one. Coverage still considers every valid pair. Dense coverage strips snap to a 1,600-column grid. Display labels are rounded. Use JSON for the underlying integer milliseconds.
+
+The page reads one chunk of at most 512 KiB at a time from the file you select. It transfers the buffer to a local worker, which decodes UTF-8 across chunk boundaries and requests the next chunk after consuming the current one. This avoids a WebKit failure when a worker reads a cloned file from an offline page. Cancelling the import terminates the worker and discards the pending read.
 
 The worker returns only approved labels and numeric measurements. A shareable HTML report embeds the selected projection and the built-in examples. The browser cannot remove information from the original file or your system clipboard. Review the resulting timing data before publishing it.

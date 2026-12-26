@@ -23,7 +23,7 @@
 
 打开[会话对比预览](https://yanyadua.github.io/waitscope/compare/?lang=zh)。在合成示例里，B 轮的调用跨度加起来**多了 8 秒**，整轮用时却**少了 18 秒**。合并重叠后，工具覆盖少了 12 秒，空档也少了 6 秒。
 
-可以从一份 JSONL 日志中选两轮，也可以一次选择两份文件。建议挑选相同任务的两次运行。两条时间轴都从零开始，使用同一刻度。**B − A** 表示观测到的差值。时间戳冲突时不计算差值，轮次不完整时会提示。点击对比页底部的「保存离线版」可单独下载预览版，v0.1.0 发行包保持不变。
+可以从一份 JSONL 日志中选两轮，也可以一次选择两份文件。建议挑选相同任务的两次运行。两条时间轴都从零开始，使用同一刻度。**B − A** 表示观测到的差值。时间戳冲突时不计算差值，轮次不完整时会提示。点击对比页底部的「保存离线版」可单独下载对比预览，单轮分析工具另行下载。
 
 [你下一步准备排查什么？](https://github.com/Yanyadua/waitscope/issues/new?template=feedback.yml) 一句话就好，请勿附上真实日志。
 
@@ -34,7 +34,7 @@
 3. 点轮次选择器，按总耗时、最长空档或调用覆盖排序。选中一行，拖动滑块，顶部金色区间会标出新增的空档。
 4. 点击 **保存 SVG** 或 **复制摘要**，分享计时结果。分享前仍需检查时间分布是否敏感。
 
-也可以先看 [Claude Code 并发示例](https://yanyadua.github.io/waitscope/?example=claude&lang=zh)。Codex 示例的第三轮展示了时间戳冲突时的处理方式。[两个样例文件](examples/)均为合成数据。
+也可以先看 [Claude Code 并发示例](https://yanyadua.github.io/waitscope/?example=claude&lang=zh)。Codex 示例的第三轮展示了时间戳冲突时的处理方式。[全部样例](examples/)均为合成数据。想复现对比页的数字，可以同时打开 [codex.jsonl](examples/codex.jsonl) 和 [compare.jsonl](examples/compare.jsonl)，两边都选第一轮，把 120 秒的那轮放在 A。
 
 ## 命令行
 

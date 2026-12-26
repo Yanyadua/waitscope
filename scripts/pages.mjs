@@ -42,7 +42,7 @@ export async function buildPages({read,output,bundle,worker,samples,maxBytes,fav
         'const PRESETS = ' + encode([samples.codex,await parseTrace(await read('examples/compare.jsonl'))]) +
         '\nconst MAX_BYTES = ' + maxBytes + '\nconst WORKER = ' + encode(worker),
       common,
-      await bundle(page.quiz ? ['try'] : ['compare','compare-ui'])
+      await bundle(page.quiz ? ['try'] : ['compare','read-local','compare-ui'])
     ].join('\n')
     if (/<\/script/i.test(script)) throw new Error('Invalid script ending')
     const values = {

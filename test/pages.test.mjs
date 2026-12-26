@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { Script, createContext } from 'node:vm'
 import { parseTrace } from '../src/trace.mjs'
+import { runWorker } from '../test-support/browser.mjs'
 
 const file = path => readFileSync(new URL('../'+path,import.meta.url),'utf8')
 const pages = ['try','try/zh','compare']
@@ -35,8 +36,12 @@ function start(page,search='') {
   class Worker {
     constructor(){workers.push(this)}
     terminate(){this.stopped=true}
-    postMessage(blob){this.file=blob}
-    send(data){this.onmessage({data})}
+    postMessage(data,transfer){
+      this.messages ??= []
+      this.messages.push(structuredClone(data,{transfer:transfer??[]}))
+      this.detached=transfer?.[0].byteLength===0
+    }
+    send(data){return this.onmessage({data})}
   }
   let copied
   const context=createContext({document,location:{search,protocol:'https:'},navigator:{
@@ -112,6 +117,28 @@ test('a single personal file never silently compares with a demo',async()=>{
   assert.equal(run('slots.every((s,i)=>s.trace===PRESETS[i])'),true)
   assert.match($('view').innerHTML,/Synthetic example/)
 })
+test('replacing a sole log with a multi-turn log fills both slots and leaves a second file intact',async()=>{
+  const {run,context}=start('compare')
+  context.one=await parseTrace(file('examples/compare.jsonl'))
+  context.multi=await parseTrace(file('examples/codex.jsonl'))
+  run('replaceFiles([one],null);replaceFiles([multi],0)')
+  assert.equal(run('slots[0].trace===multi&&slots[1].trace===multi&&slots[1].index===1'),true)
+  run('replaceFiles([one],1);replaceFiles([multi],0)')
+  assert.equal(run('slots[0].trace===multi&&slots[1].trace===one&&slots[1].index===0'),true)
+})
+
+test('local log hints stay in help and out of shared reports',()=>{
+  for(const locale of ['zh','en']){
+    const {$,action,clipboard}=start('compare','?lang='+locale)
+    $('help').onclick()
+    for(const dir of ['~/.codex/sessions/','~/.claude/projects/']) assert.ok($('modal').innerHTML.includes(dir))
+    $('modal').close()
+    action('copy')
+    assert.match(clipboard(),/2 → 2/)
+    assert.doesNotMatch(clipboard(),/~\/|\.claude\/|\.codex\//)
+  }
+})
+
 test('two-file loading is atomic, cancellable and ignores late worker messages',async()=>{
   const {run,workers,$,context}=start('compare')
   const trace=await parseTrace(file('examples/claude.jsonl'))
@@ -146,11 +173,67 @@ test('actual comparison worker handles both formats and rejects broken input wit
   const worker=JSON.parse(code.match(/^const WORKER = (.+)$/m)[1])
   for(const src of ['codex','claude','compare',null]) {
     const raw=src?file('examples/'+src+'.jsonl'):'DO_NOT_SHOW'
-    let data
-    const self={postMessage:msg=>{data=JSON.parse(JSON.stringify(msg))}}
-    new Script(worker).runInNewContext({self,TextDecoder})
-    await self.onmessage({data:new Blob([raw])})
+    const {result:data}=await runWorker(worker,raw)
     if(src) assert.deepEqual(data.trace,await parseTrace(raw))
     else assert.deepEqual(data,{error:'unsupported'})
   }
+})
+
+test('a worker receives only the file size and one transferable chunk per request',async()=>{
+  const {context,run,workers}=start('compare')
+  const chunkSize=512*1024
+  context.log=Object.assign(new Blob([new Uint8Array(chunkSize),'tail']),{name:'private-name.jsonl'})
+  run('openFiles([log])')
+  const worker=workers[0]
+  assert.deepEqual(worker.messages,[{size:chunkSize+4}])
+  await worker.send({read:0})
+  assert.equal(worker.messages.length,2)
+  assert.equal(worker.messages[1].byteLength,chunkSize)
+  assert.equal(worker.detached,true)
+  await worker.send({read:chunkSize})
+  assert.equal(new TextDecoder().decode(worker.messages[2]),'tail')
+  assert.equal(worker.detached,true)
+})
+test('closing a loading dialog discards the in-flight chunk even if its read succeeds',async()=>{
+  const {context,run,workers,$}=start('compare')
+  let release
+  context.log={size:1,slice(){return {arrayBuffer:()=>new Promise(r=>{release=r})}}}
+  run('openFiles([log])')
+  const loading=workers[0].send({read:0})
+  $('modal').close()
+  release(new ArrayBuffer(1))
+  await loading
+  assert.equal(workers[0].stopped,true)
+  assert.deepEqual(workers[0].messages,[{size:1}])
+  assert.equal(run('demo'),true)
+})
+test('file read errors and short reads do not leak paths or replace previous results',async()=>{
+  for(const failure of ['reject','short','worker']){
+    const {context,run,workers,$}=start('compare')
+    context.log={size:12,slice(){return {arrayBuffer:async()=>{
+      if (failure==='reject') throw new Error('PRIVATE-FILE-PATH')
+      return new ArrayBuffer(11)
+    }}}}
+    run('openFiles([log])')
+    const w=workers[0]
+    if(failure==='worker') w.onerror()
+    else await w.send({read:0})
+    assert.equal(w.stopped,true)
+    assert.equal(w.messages.length,1)
+    assert.equal(run('demo'),true)
+    assert.match($('modal').innerHTML,/Cannot read/)
+    assert.doesNotMatch($('modal').innerHTML,/PRIVATE/)
+  }
+})
+test('streaming the bundled parser across a split UTF-8 character agrees with Node',async()=>{
+  const worker=JSON.parse(bundle('compare').code.match(/^const WORKER = (.+)$/m)[1])
+  const size=512*1024
+  const prefix='{"note":"'
+  const text=prefix+'x'.repeat(size-prefix.length-1)+'中🌊"}\r\n'+file('examples/codex.jsonl')
+  const {events,requests,result}=await runWorker(worker,text)
+  assert.deepEqual(requests,[0,size])
+  assert.equal(events.at(-2).progress,100)
+  assert.deepEqual(result.trace,await parseTrace(text))
+  assert.deepEqual((await runWorker(worker,'')).result,{error:'unsupported'})
+  assert.deepEqual((await runWorker(worker,'invalid',0)).result,{error:'unreadable'})
 })

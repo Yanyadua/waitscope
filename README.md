@@ -23,7 +23,7 @@ The shorter call exposes more time. Waitscope keeps every start fixed, so this c
 
 [Compare two turns in your browser](https://yanyadua.github.io/waitscope/compare/?lang=en). In the synthetic example, call spans add up to **8s more** in run B, yet the turn ends **18s earlier**. After merging overlaps, coverage drops by 12s and gaps shrink by 6s.
 
-Open one JSONL file and pick two turns, or select two files together. Choose runs of the same task. Both timelines start at zero and use the same scale. **B − A** is the observed change. The preview withholds differences for conflicting timestamps and flags incomplete turns. Use **Save offline app** on the comparison page to download it separately from v0.1.0.
+Open one JSONL file and pick two turns, or select two files together. Choose runs of the same task. Both timelines start at zero and use the same scale. **B − A** is the observed change. The preview withholds differences for conflicting timestamps and flags incomplete turns. Use **Save offline app** on the comparison page to download it separately from the single-turn profiler.
 
 [What would you investigate next?](https://github.com/Yanyadua/waitscope/issues/new?template=feedback.yml) One sentence is enough. Please keep your logs private.
 
@@ -34,7 +34,7 @@ Open one JSONL file and pick two turns, or select two files together. Choose run
 3. Open the turn picker to sort by elapsed time, longest gap or coverage. Select a call, then drag the slider. The gold section marks newly uncovered time.
 4. **Save SVG** or **Copy summary** to discuss the timing without posting the transcript.
 
-No file handy? Try [parallel Claude Code calls](https://yanyadua.github.io/waitscope/?example=claude&lang=en) or [download the synthetic input](examples/claude.jsonl). The third Codex example demonstrates a clock conflict.
+No file handy? Try [parallel Claude Code calls](https://yanyadua.github.io/waitscope/?example=claude&lang=en) or [download the synthetic input](examples/claude.jsonl). The third Codex example demonstrates a clock conflict. To reproduce the comparison, open [codex.jsonl](examples/codex.jsonl) and [compare.jsonl](examples/compare.jsonl) together. Select the first turn in each and put the 120s turn on side A.
 
 ## From a terminal
 

@@ -7,6 +7,7 @@ import { Script } from 'node:vm'
 import { fileURLToPath } from 'node:url'
 import { parseTrace } from '../src/trace.mjs'
 import { summary, timelineSvg } from '../src/present.mjs'
+import { runWorker } from '../test-support/browser.mjs'
 const root = new URL('../',import.meta.url)
 const file = name => readFileSync(new URL(name,root),'utf8')
 const invoke = (args,input) => spawnSync(process.execPath,['bin/waitscope.mjs',...args],
@@ -91,11 +92,7 @@ test('actual bundled browser worker agrees with Node for both fixtures',async ()
   const packed=extract(file('docs/index.html'))
   const src=JSON.parse(packed.match(/^const WORKER = (.+)$/m)[1])
   for (const input of [file('examples/codex.jsonl'),file('examples/claude.jsonl'),'unknown']) {
-    const messages=[]
-    const self={postMessage:value=>messages.push(JSON.parse(JSON.stringify(value)))}
-    new Script(src).runInNewContext({self,TextDecoder})
-    await self.onmessage({data:new Blob([input])})
-    const data=messages.at(-1)
+    const {result:data}=await runWorker(src,input)
     if (input==='unknown') assert.deepEqual(data,{error:'unsupported'})
     else assert.deepEqual(data.trace,await parseTrace(input))
   }

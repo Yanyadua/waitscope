@@ -24,6 +24,18 @@ test('more summed tool time can coincide with a shorter turn',()=>{
   assert.match(comparisonTitle(compareTurns(b,0,a,0),false),/rose by 18s/)
 })
 
+test('Markdown includes paired counts and keeps absent categories at zero in both languages',()=>{
+  const report=compareTurns(a,0,b,0)
+  assert.match(comparisonSummary(report),/\| Shell \| 2 → 2 \| 80s \| 88s \| \+8s \|/)
+  assert.match(comparisonSummary(report,true),/\| 终端 \| 2 → 2 \| 80秒 \| 88秒 \| \+8秒 \|/)
+  const edited=structuredClone(b)
+  edited.turns[0].calls=edited.turns[0].calls.filter(c=>c.kind!=='shell')
+  const shorter=comparisonSummary(compareTurns(a,0,edited,0))
+  assert.match(shorter,/\| Shell \| 2 → 0 \| 80s \| 0s \| −80s \|/)
+  assert.match(comparisonSummary(compareTurns(edited,0,a,0)),/\| Shell \| 0 → 2 \| 0s \| 80s \| \+80s \|/)
+  assert.doesNotMatch(comparisonSummary(compareTurns(a,2,b,0)),/Calls \(A → B\)/)
+})
+
 test('a bad clock on either side withholds every delta, including call counts',()=>{
   for (const report of [compareTurns(a,2,b,0),compareTurns(b,0,a,2)]) {
     assert.equal(report.status,'unplaced')
