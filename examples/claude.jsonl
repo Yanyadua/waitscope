@@ -1,0 +1,16 @@
+{"type":"user","timestamp":"2026-02-02T00:00:00Z","message":{"role":"user","content":"Synthetic turn 1"}}
+{"type":"assistant","timestamp":"2026-02-02T00:00:03Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"a","name":"Grep","input":{}},{"type":"tool_use","id":"b","name":"Read","input":{}}]}}
+{"type":"user","timestamp":"2026-02-02T00:00:06Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"b","content":"Example"}]}}
+{"type":"user","timestamp":"2026-02-02T00:00:12Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"a","content":"Example"}]}}
+{"type":"assistant","timestamp":"2026-02-02T00:00:16Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"c","name":"Edit","input":{}}]}}
+{"type":"user","timestamp":"2026-02-02T00:00:21Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"c","content":"Example"}]}}
+{"type":"assistant","timestamp":"2026-02-02T00:00:25Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"d","name":"Bash","input":{}},{"type":"tool_use","id":"e","name":"Agent","input":{}}]}}
+{"type":"user","timestamp":"2026-02-02T00:00:48Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"d","content":"Example"}]}}
+{"type":"user","timestamp":"2026-02-02T00:01:01Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"e","content":"Example"}]}}
+{"type":"assistant","timestamp":"2026-02-02T00:01:05Z","message":{"role":"assistant","content":[{"type":"text","text":"Example complete"}]}}
+{"type":"system","subtype":"turn_duration","timestamp":"2026-02-02T00:01:06Z","durationMs":66000}
+{"type":"user","timestamp":"2026-02-02T00:15:00Z","message":{"role":"user","content":"Synthetic turn 2"}}
+{"type":"assistant","timestamp":"2026-02-02T00:15:02Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"f","name":"Read","input":{}}]}}
+{"type":"user","timestamp":"2026-02-02T00:15:04Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"f","content":"Example"}]}}
+{"type":"assistant","timestamp":"2026-02-02T00:15:10Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"g","name":"Bash","input":{}}]}}
+{"type":"assistant","timestamp":"2026-02-02T00:15:12Z","message":{"role":"assistant","content":"Synthetic interruption"}}

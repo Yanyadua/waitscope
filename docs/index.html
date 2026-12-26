@@ -1,0 +1,1087 @@
+<!doctype html>
+<!--
+MIT License
+
+Copyright (c) 2026 Yanyadua
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d0YWV+PZOEhjl+EIF9eb1DqEFjY9gFDgf/U2pOapMSM='; worker-src blob:; connect-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Drop a Codex or Claude Code JSONL log to see which tool calls overlapped. Try the example, find gaps and share a content-free timeline. Processing stays local.">
+<meta name="theme-color" content="#f4f7fb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20rx%3D%2210%22%20fill%3D%22%23254dda%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223.5%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M8%2011v9m6.7-4v10m6.6-16v10m6.7-4v10%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<title>Waitscope · Codex and Claude Code turn profiler</title>
+<style>:root {
+  --ink:#142c3c; --muted:#52667a; --faint:#738398; --blue:#254dda;
+  --line:#dce4ef; --grid:#e4ebf4; --tint:#eff4ff;
+  --max:1100px; --pad:34px; --name:136px; --time:96px;
+  color:var(--ink); background:#f4f7fb; font:15px/1.5 'Avenir Next',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+}
+* {box-sizing:border-box}
+body,h1,h2,h3,p {margin:0}
+button,select,textarea,input {font:inherit;color:inherit}
+button,a {text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;color:var(--muted);font-weight:600;border:0;background:none;border-radius:7px;white-space:nowrap}
+button {padding:6px 8px;min-height:34px}
+button:hover:not(:disabled),a:hover {color:var(--blue)}
+button:disabled {opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible,.select:focus-within,input:focus-visible {outline:3px solid #728eea;outline-offset:3px}
+[hidden] {display:none!important}
+.sr {position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+svg {flex:none;display:block}
+b,strong {font-weight:680}
+.muted {color:var(--muted);font-weight:500}
+.wrap,main {width:min(var(--max),calc(100% - 80px));margin:auto}
+header {background:white;border-bottom:1px solid var(--line)}
+.nav,.navlinks,.repo,.brand,.toolbar,.actions,.select,.turns,.intro,.state,.key,.facts,.legend,.legend span,.selection,.privacy,.footlinks,footer,.dialog-top,.dialog-actions,.warnings,#notice,.paginator {display:flex;align-items:center}
+.nav {height:76px;gap:26px;font-size:14px}
+.brand {font-size:24px;letter-spacing:-1px;gap:10px;font-weight:750}
+.navlinks {gap:16px;margin-left:auto}
+.navlinks button {padding:5px}
+.repo {padding-left:4px}
+.primary {height:40px;padding:0 17px;background:var(--blue);border-radius:9px;color:#fff;box-shadow:inset 0 1px 0 #fff2}
+.primary:hover:not(:disabled) {color:white;background:#193caf}
+.toolbar {gap:14px;font-size:14px;padding:24px 0 18px}
+.select {gap:7px;position:relative;border-radius:7px;min-height:32px;color:var(--ink);font-weight:630}
+.select:hover {color:var(--blue)}
+.select select {opacity:0;position:absolute;inset:0;cursor:pointer;max-width:100%;width:100%;height:100%;font-size:16px}
+.source {background:#e3ebff;color:#2145b9;padding:4px 11px;gap:7px;border-radius:8px}
+.turns {gap:6px}
+.turns button {min-height:30px;padding:6px}
+.turns button:not(:disabled):hover {background:#e4ebf5}
+.actions {margin-left:auto;gap:14px}
+.actions button {padding:4px}
+#instrument {background:#fff;border:1px solid #d9e3ee;border-radius:18px;box-shadow:0 3px 8px #14386505;overflow:hidden}
+.intro {padding:30px var(--pad) 0;justify-content:space-between;align-items:flex-start;gap:12px}
+h1 {font-size:clamp(27px,3vw,38px);font-weight:710;letter-spacing:-.04em;line-height:1.22;text-wrap:balance}
+:lang(zh) h1 {letter-spacing:-.02em;font-weight:670}
+.intro p {color:var(--muted);margin-top:7px;font-size:16px}
+.intro p b {color:var(--ink)}
+.state {border:1px solid var(--line);padding:6px 10px;border-radius:8px;gap:8px;flex:none;margin-top:5px;color:var(--muted);font-size:13px;font-weight:550}
+.state span {background:#91a1b6;height:3px;width:3px;border-radius:100%}
+.warnings,#notice {gap:10px;padding:10px 13px;background:#fff5db;color:#855209;font-size:14px;border-radius:7px}
+.warnings {margin:20px var(--pad) 0}
+#notice {margin-bottom:16px}
+#notice button {margin-left:auto;color:inherit}
+.chart {margin:26px var(--pad) 0}
+.lane {display:grid;grid-template-columns:var(--name) minmax(0,1fr) var(--time);align-items:center;text-align:left;gap:0}
+.lane b {text-align:right;font-size:14px}
+.key {gap:9px;font-weight:600;font-size:14px}
+.key svg {color:var(--bar,var(--ink))}
+.key small {font-size:12px;font-weight:540;color:var(--muted);margin-left:-3px}
+.ticks {height:23px;position:relative;font-size:12px;color:var(--muted);font-weight:540}
+.ticks span {position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ticks span:first-child {transform:none}
+.ticks span:last-child {transform:translateX(-100%)}
+.coverage {height:20px;position:relative;overflow:hidden;border-radius:5px}
+.coverage i {position:absolute;top:0;bottom:0}
+.blank,.coverage {background:#e3eaf2}
+.single {background:#8199c7}
+.overlap {background:repeating-linear-gradient(130deg,#2a477e 0 4px,#5773a5 4px 6px)}
+.union {height:34px;margin-bottom:12px}
+.union .key,.union b {font-weight:720}
+.row {position:relative;height:39px;min-height:0;width:calc(100% + 24px);padding:0 12px;margin:0 -12px;border-radius:7px;color:var(--ink)}
+.row .track {
+  height:100%;position:relative;
+  background:linear-gradient(to right,var(--grid) 1px,transparent 1px) left center/16.6666667% 100% repeat-x;
+  border-right:1px solid var(--grid)
+}
+.row b {font-weight:570}
+.row:hover:not(:disabled) {background:#f3f7fc;color:var(--ink)}
+.row[aria-pressed="true"],.row[aria-pressed="true"]:hover:not(:disabled) {background:var(--tint);color:#1b47bf}
+.row[aria-pressed="true"] b,.row[aria-pressed="true"] .key {font-weight:720}
+.row:disabled {opacity:.65}
+.bar,#tail {position:absolute;height:18px;top:50%;transform:translateY(-50%);border-radius:4px;min-width:1px}
+.bar {background:var(--bar)}
+#tail {background:repeating-linear-gradient(130deg,#ffffffad 0 4px,#ffffffe0 4px 6px);min-width:0;border-radius:0 4px 4px 0}
+.legend {gap:22px;min-height:30px;margin:15px 0 18px;color:var(--muted);font-size:13px}
+.legend span {gap:7px}
+.legend i {width:13px;height:10px;border-radius:2px}
+.legend button {margin-left:auto;padding:3px 0;min-height:28px;font-size:13px}
+.none {padding:20px 0;color:var(--muted)}
+.paginator {justify-content:center;gap:16px;padding:0 0 12px;font-size:13px}
+.detailpane {margin:0 var(--pad);display:grid;grid-template-columns:41% 1fr;column-gap:6%;row-gap:18px;padding:22px 25px 12px;border-radius:12px;background:#f0f5ff}
+.adjust label {display:flex;align-items:center;gap:9px;font-size:16px;font-weight:670}
+.adjust output {margin-left:auto;color:var(--blue);font-size:17px}
+input[type=range] {
+  --pct:50%;display:block;width:100%;cursor:pointer;appearance:none;height:24px;margin:4px 0;
+  background:linear-gradient(to right,var(--blue) 0 var(--pct),#c7d5ed var(--pct) 100%) no-repeat center/100% 5px
+}
+input[type=range]::-webkit-slider-thumb {appearance:none;background:var(--blue);border-radius:50%;width:18px;height:18px;box-shadow:0 0 0 3px white,0 1px 5px 2px #102b6844}
+input[type=range]::-moz-range-thumb {background:var(--blue);border-radius:50%;width:18px;height:18px;border:3px solid white}
+.ends {display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:520}
+.result {align-self:center}
+#outcome {font-size:18px;line-height:1.2;font-weight:680;letter-spacing:-.02em}
+#outcome strong {font-weight:760;color:var(--blue);font-size:26px}
+#reason {font-size:14px;color:#465e7c;margin-top:6px;line-height:1.48;max-width:58ch}
+.selection {grid-column:1/-1;border-top:1px solid #dbe5f8;padding-top:10px;gap:24px;font-size:13px;color:#435974;flex-wrap:wrap}
+.selection b,.facts b {color:var(--ink)}
+.selection button {padding:2px 0;min-height:24px;font-size:13px;margin-left:auto}
+.facts {padding:18px var(--pad);flex-wrap:wrap;gap:8px 28px;color:var(--muted);font-size:13px}
+.facts b {margin-left:4px}
+.empty {margin:22px var(--pad);background:#f4f7fb;padding:24px;border-radius:10px;color:var(--muted)}
+.empty h2 {color:var(--ink);margin-bottom:7px;font-size:20px}
+.empty p {max-width:76ch}
+.empty p+p {margin-top:20px}
+.timers {display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}
+footer {gap:18px;justify-content:space-between;margin:18px 0 32px;color:var(--muted);font-size:13px}
+.privacy {gap:7px}
+.footlinks {gap:18px}
+.footlinks button {padding:0}
+#drop {position:fixed;inset:10px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:22px;padding:36px;font-weight:620;pointer-events:none;background:#f1f6fff7;color:var(--blue);border:2px dashed;border-radius:16px;z-index:5}
+dialog {width:min(540px,93%);max-height:85vh;border:1px solid var(--line);border-radius:16px;color:var(--ink);padding:26px 29px;box-shadow:0 16px 80px #0d2b5340}
+dialog::backdrop {background:#13233866}
+.dialog-top {justify-content:space-between;gap:14px;margin-bottom:12px}
+.dialog-top button {margin-right:-5px}
+.dialog-actions {justify-content:flex-end;gap:12px;margin-top:20px}
+dialog h2 {font-size:22px;letter-spacing:-.03em}
+dialog h3 {font-size:15px;margin:18px 0 4px}
+dialog p {font-size:14px;color:var(--muted);overflow-wrap:anywhere}
+dialog code {font-size:13px}
+dialog textarea,progress {width:100%;margin:12px 0 0}
+dialog textarea {padding:10px;resize:vertical;border:1px solid #b1c3db;border-radius:8px;font:14px/1.4 ui-monospace,monospace}
+@media(max-width:950px) {
+  :root {--name:116px;--pad:25px;--time:78px}
+  .wrap,main {width:calc(100% - 44px)}
+  .navlinks,.nav {gap:13px}
+  .toolbar,.actions {gap:7px}
+  .toolbar {flex-wrap:wrap}
+  .state {display:none}
+  .detailpane {grid-template-columns:44% 1fr;column-gap:5%;padding:18px 18px 12px}
+  .selection {gap:10px 17px}
+  .facts {gap:7px 20px}
+  .row {height:38px}
+  .ticks span:nth-child(even) {display:none}
+}
+@media(max-width:730px) {
+  :root {--name:95px;--pad:17px;--time:65px}
+  .wrap,main {width:calc(100% - 24px)}
+  .brand {font-size:21px;gap:7px}
+  .brand svg {height:29px;width:29px}
+  .nav {height:62px;gap:8px;font-size:13px}
+  .navlinks {gap:4px}
+  .navlinks .help span,.repo {display:none}
+  .primary {height:37px;gap:5px;padding:0 11px}
+  .toolbar {padding:14px 1px 10px;gap:7px 9px;font-size:13px}
+  .select {gap:4px}
+  .source {padding:4px 8px}
+  .turns {margin-left:auto;gap:3px}
+  .turns button {padding:4px;min-width:24px}
+  .actions {gap:12px}
+  .actions button,.forget {padding:0;min-height:27px;font-size:12px;gap:5px}
+  #instrument {border-radius:14px}
+  h1 {font-size:clamp(22px,4.9vw,28px)}
+  .intro {padding-top:20px}
+  .intro p {font-size:14px;line-height:1.45}
+  .chart {margin-top:19px}
+  .coverage {height:16px}
+  .union {margin-bottom:7px;height:29px}
+  .key {gap:5px;font-size:12px}
+  .key small {font-size:10px;margin-left:-1px}
+  .key svg {width:14px}
+  .ticks {font-size:10px;height:19px}
+  .row {height:35px;padding:0 8px;width:calc(100% + 16px);margin:0 -8px}
+  .lane b {font-size:12px;white-space:normal;line-height:1.15;overflow-wrap:anywhere}
+  .bar,#tail {height:15px;border-radius:3px}
+  .row .track {background-size:33.33333% 100%}
+  .legend {margin:12px 0;gap:4px 12px;flex-wrap:wrap;font-size:11px}
+  .legend span {gap:4px}
+  .legend i {width:10px;height:8px}
+  .legend button {font-size:11px}
+  .detailpane {grid-template-columns:1fr;gap:14px;padding:15px 15px 9px}
+  .adjust label {font-size:15px}
+  #outcome {font-size:16px}
+  #outcome strong {font-size:23px}
+  #reason {font-size:13px}
+  .selection {gap:3px 12px;font-size:12px}
+  .selection button {font-size:12px}
+  .facts {font-size:12px;padding-top:15px;padding-bottom:15px;gap:6px 15px}
+  .facts b {margin-left:1px}
+  footer {flex-direction:column;align-items:flex-start;gap:5px;font-size:12px;margin:14px 3px 20px}
+  .privacy {align-items:flex-start}
+  .privacy svg {margin-top:1px}
+  .warnings {font-size:12px}
+  .empty {padding:16px;font-size:14px}
+  .dialog-top h2 {font-size:19px}
+  dialog {padding:20px}
+}
+@media(max-width:430px) {
+  :root {--name:86px;--time:57px;--pad:14px}
+  .key svg {width:13px}
+  .actions {width:100%;justify-content:flex-end}
+  .forget+.actions {width:auto}
+  .ticks span:nth-child(3),.ticks span:nth-child(5) {display:none}
+  .ticks span:nth-child(4) {display:block}
+  .row .track {background-size:50% 100%}
+  .legend {gap:2px 10px}
+  .selection {gap:5px 11px}
+  .selection button {margin-left:0}
+}
+@media(max-width:360px) {
+  :root {--name:74px;--time:53px;--pad:12px}
+  .nav .primary svg,.key svg {display:none}
+  .brand {font-size:19px}
+  .navlinks {gap:0}
+  .nav {gap:4px}
+  .source {padding:3px 5px}
+  .source svg:first-child {display:none}
+  .toolbar {gap:5px}
+  .key {gap:3px}
+}
+@media(forced-colors:active) {
+  .bar,.single,.overlap,#tail {forced-color-adjust:none}
+  input[type=range] {appearance:auto}
+}
+.colname {text-align:right;align-self:start;font-size:12px;font-weight:560;color:var(--muted)}
+#released i {position:absolute;bottom:0;height:100%;background:#ffc468;border:1px solid #9d5513;min-width:1px}
+#outcome span {font-size:14px;font-weight:600;color:var(--muted);margin-left:14px;white-space:nowrap}
+@media(max-width:730px) {
+  .colname {font-size:10px}
+  #outcome span {font-size:12px;margin-left:8px}
+}
+.turns .choose {padding:2px 1px}
+.sorter,.sorter label {display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);gap:7px}
+.sorter select {background:#fff;border:1px solid #c3d0e4;border-radius:6px;padding:6px}
+.mini {display:grid;grid-template-columns:18% 28% 27% 27%;width:100%;gap:0;text-align:right;white-space:normal;font-size:14px;font-weight:550;min-height:38px;color:var(--ink);padding:5px 9px;overflow-wrap:anywhere}
+.mini span:first-child {display:flex;align-items:center;gap:5px}
+.mini svg {color:#986327}
+.headerow {margin-top:7px;color:var(--muted);font-size:13px;border-bottom:1px solid var(--line)}
+.mini[aria-current="true"],.mini:hover:not(.headerow) {background:#eaf2ff;color:#2346ba}
+#overview {overflow-y:auto;max-height:44vh}
+#more-turns {padding:0;margin-top:12px}
+dialog .hint {font-size:12px}
+@media(max-width:430px) {
+  .mini {font-size:12px;padding:4px}
+  .sorter,.sorter label {font-size:12px}
+}
+.brand span {line-height:1.12}
+.brand small {display:block;font-size:12px;letter-spacing:0;font-weight:500;color:var(--muted);margin-top:2px}
+#outcome.positive span::before {content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:#ffc468;box-shadow:inset 0 0 0 1px #9d5513;margin-right:6px}
+@media(max-width:780px) { .brand small {display:none} }
+</style>
+</head>
+<body>
+<noscript>Waitscope needs JavaScript for local processing. The CLI also works offline.</noscript>
+<header id="top"></header>
+<main id="main">
+  <div id="controls"></div>
+  <div id="notice" role="alert" hidden></div>
+  <article id="instrument"></article>
+  <footer id="foot"></footer>
+</main>
+<input type="file" id="file" accept=".jsonl,.ndjson,.json,.log,application/json,text/plain" hidden>
+<div id="drop" hidden></div>
+<div id="status" role="status" class="sr"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script id="initial" type="application/json">null</script>
+<script>'use strict'
+const DEMOS = {"codex":{"version":1,"source":"codex","warnings":{},"turns":[{"ms":120000,"observedMs":120000,"reportedMs":120000,"firstTokenMs":2100,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"read","start":5000,"end":14000,"wallMs":8900},{"kind":"shell","start":18000,"end":82000,"wallMs":62000},{"kind":"web","start":28000,"end":68000,"wallMs":null},{"kind":"mcp","start":39000,"end":79000,"wallMs":39800},{"kind":"write","start":87000,"end":98000,"wallMs":null},{"kind":"shell","start":101000,"end":117000,"wallMs":15900}]},{"ms":41000,"observedMs":41000,"reportedMs":41000,"firstTokenMs":760,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"search","start":2000,"end":5000,"wallMs":null},{"kind":"input","start":9000,"end":31000,"wallMs":null},{"kind":"write","start":33000,"end":37000,"wallMs":null}]},{"ms":46000,"observedMs":20,"reportedMs":46000,"firstTokenMs":1300,"state":"complete","timing":"unplaced","warnings":{"clock":1},"calls":[{"kind":"code","start":null,"end":null,"wallMs":24100}]}]},"claude":{"version":1,"source":"claude","warnings":{},"turns":[{"ms":66000,"observedMs":66000,"reportedMs":66000,"firstTokenMs":null,"state":"complete","timing":"events","warnings":{},"calls":[{"kind":"search","start":3000,"end":12000,"wallMs":null},{"kind":"read","start":3000,"end":6000,"wallMs":null},{"kind":"write","start":16000,"end":21000,"wallMs":null},{"kind":"agent","start":25000,"end":61000,"wallMs":null},{"kind":"shell","start":25000,"end":48000,"wallMs":null}]},{"ms":12000,"observedMs":12000,"reportedMs":null,"firstTokenMs":null,"state":"inferred","timing":"events","warnings":{"pending":1},"calls":[{"kind":"read","start":2000,"end":4000,"wallMs":null}]}]}}
+const MAX_BYTES = 268435456
+const WORKER = "// The only module that sees transcript records. The output is a closed set of\n// tags, booleans, counts and relative durations. Never propagate a parse error,\n// an absolute time, a call ID, a filename or text from an input record.\nconst limits = Object.freeze({\n  bytes: 256 * 1024 * 1024, lineChars: 16 * 1024 * 1024,\n  records: 500_000, calls: 60_000, turns: 12_000, idChars: 512\n})\nconst maxDuration = 366 * 86_400_000\nconst duration = n => Number.isSafeInteger(n) && n >= 0 && n <= maxDuration ? n : null\nconst validId = s => typeof s === 'string' && s.length > 0 && s.length <= limits.idChars\nconst count = (bag, code, n = 1) => { bag[code] = (bag[code] || 0) + n }\n\nfunction instant(value) {\n  // Require an explicit UTC offset. Never guess the viewer's time zone.\n  if (typeof value !== 'string' || value.length > 48) return null\n  const parts = /^(\\d{4})-(\\d{2})-(\\d{2})T\\d\\d:\\d\\d:\\d\\d(?:\\.[0-9]+)?(?:Z|[+-]\\d\\d:\\d\\d)$/.exec(value)\n  if (!parts || +parts[3] < 1 || +parts[3] > new Date(Date.UTC(+parts[1], +parts[2], 0)).getUTCDate()) return null\n  const n = Date.parse(value)\n  return Number.isFinite(n) ? n : null\n}\n\n// Only stable, generic display names cross the projection boundary. In\n// particular, a private MCP server or tool name must not reach the report.\nconst tools = new Map([\n  ['shell', 'bash shell exec_command shell_command powershell terminal execute_command'],\n  ['read', 'read read_file list_directory ls view_image view'],\n  ['search', 'grep glob grep_files search search_files toolsearch'],\n  ['write', 'edit multiedit write apply_patch notebookedit write_file'],\n  ['web', 'webfetch websearch web_search web_search_call fetch search_query'],\n  ['agent', 'task agent spawn_agent send_input close_agent resume_agent'],\n  ['input', 'askuserquestion request_user_input request_permissions'],\n  ['wait', 'wait wait_agent wait_for_agent write_stdin taskoutput'],\n  ['code', 'exec code_mode'],\n  ['plan', 'update_plan todowrite exitplanmode enterplanmode']\n].flatMap(([kind, names]) => names.split(' ').map(name => [name, kind])))\n\nfunction category(raw) {\n  if (typeof raw !== 'string' || raw.length > 512) return 'other'\n  const name = raw.toLowerCase().replace(/^(functions|collaboration)\\./, '')\n  return name.startsWith('mcp__') ? 'mcp' : tools.get(name) || 'other'\n}\n\n// Codex sometimes emits a separate stopwatch in the tool's response header.\n// It does not establish a start time. Inspect a bounded, anchored prefix only.\n// Never interpret arbitrary tool body text or use a header to move an event.\nfunction headerMs(output) {\n  const value = Array.isArray(output) && output[0]?.type === 'input_text' ? output[0].text : output\n  if (typeof value !== 'string') return null\n  const prefix = value.slice(0, 384).replace(/\\r\\n/g, '\\n')\n  const standard = /^(?:(?:Chunk ID: [a-zA-Z0-9_-]+|Exit code: -?\\d+)\\n)?Wall time: (\\d+(?:\\.\\d+)?) seconds\\n(?=Output:|Process (?:exited|running)|Original token count:|Total output lines:|aborted by user)/\n  const code = /^Script (?:completed|running with cell ID [\\w:.-]+|failed)\\nWall time (\\d+(?:\\.\\d+)?) seconds(?: \\(code-mode [\\d.]+ seconds; overhead -?[\\d.]+ seconds\\))?\\nOutput:/\n  const match = standard.exec(prefix) || code.exec(prefix)\n  return match ? duration(Math.round(Number(match[1]) * 1000)) : null\n}\n\nconst begins = new Set(['task_started', 'turn_started'])\nconst endings = new Set(['task_complete', 'turn_complete', 'turn_aborted'])\nconst invocations = new Set(['function_call', 'custom_tool_call'])\nconst responses = new Set(['function_call_output', 'custom_tool_call_output'])\nconst nativeTools = new Map([\n  ['exec_command_begin', 'shell'], ['patch_apply_begin', 'write'], ['mcp_tool_call_begin', 'mcp']\n])\nconst nativeEnds = new Set(['exec_command_end', 'patch_apply_end', 'mcp_tool_call_end'])\nconst newTrack = () => ({ pending: new Map(), seen: new Set(), pairs: [], warnings: {} })\n\nfunction createReader() {\n  let source = null, turn = null, records = 0, started = 0\n  const warnings = {}, turns = []\n  function select(name) {\n    if (source && source !== name) throw new Error('mixed')\n    source = name\n  }\n  function begin(t, explicit = false, payload = {}) {\n    if (turn) finish(turn.last, turn.explicit ? 'partial' : 'inferred')\n    if (turns.length >= limits.turns) throw new Error('tooManyTurns')\n    turn = {\n      start: t, last: t, explicit, id: validId(payload.turn_id) ? payload.turn_id : null,\n      reportedStart: payload.started_at, main: newTrack(), native: newTrack(), warnings: {}\n    }\n  }\n  function observe(t) {\n    if (!turn) begin(t)\n    if (t < turn.last) count(turn.warnings, 'outOfOrder')\n    turn.last = Math.max(turn.last, t)\n  }\n  function pair(track, id, t, kind = null, wallMs = null) {\n    if (!validId(id)) return count(track.warnings, 'missingId')\n    if (kind !== null) {\n      if (++started > limits.calls) throw new Error('tooManyCalls')\n      if (track.seen.has(id)) {\n        // An ambiguous ID must not be paired with an arbitrary end.\n        track.pending.delete(id)\n        count(track.warnings, 'duplicate')\n        return\n      }\n      track.seen.add(id)\n      track.pending.set(id, { start: t, kind })\n      return\n    }\n    const open = track.pending.get(id)\n    if (!open) return count(track.warnings, 'orphan')\n    track.pending.delete(id)\n    if (open.start > t) return count(track.warnings, 'reversed')\n    track.pairs.push({ ...open, end: t, wallMs })\n  }\n  function finish(t, state, payload = {}) {\n    if (!turn) {\n      if (duration(payload.duration_ms) === null) return count(warnings, 'missingStart')\n      begin(t)\n    }\n    const { start, id, explicit, main, native, warnings: notes } = turn\n    const observedMs = duration(t - start)\n    const reportedMs = duration(payload.duration_ms)\n    const reportedStart = turn.reportedStart ?? payload.started_at\n    const badId = id && validId(payload.turn_id) && payload.turn_id !== id\n    const drift = Number.isInteger(reportedStart) && Math.abs(start - reportedStart * 1000) > 2500\n    const mismatch = reportedMs !== null && (\n      Math.abs(t - start - reportedMs) > Math.max(2000, reportedMs * 0.05) ||\n      (reportedMs >= 100 && t - start < reportedMs / 10)\n    )\n    // Replayed Codex history can have many minutes compressed into a few\n    // milliseconds. Keep its reported total, never invent interval positions.\n    const missingStart = source === 'codex' && !explicit && endings.has(payload.type)\n    if (badId) count(notes, 'turnId')\n    if (drift || mismatch || observedMs === null) count(notes, 'clock')\n    if (missingStart) count(notes, 'missingStart')\n    const conflict = !!(badId || drift || mismatch || observedMs === null || missingStart)\n    const ms = conflict ? (reportedMs ?? observedMs ?? 0) : observedMs\n    const first = duration(payload.time_to_first_token_ms)\n    const firstTokenMs = first !== null && first <= ms ? first : null\n    // Native execution events can be nested inside response items. Never\n    // combine the two tracks. Use the fallback only if no primary pair exists.\n    const track = main.pairs.length || !native.pairs.length ? main : native\n    for (const [key, n] of Object.entries(track.warnings)) count(notes, key, n)\n    if (track.pending.size) count(notes, 'pending', track.pending.size)\n    if (track === native) count(notes, 'fallback')\n    const calls = []\n    for (const pair of track.pairs) {\n      const { kind, wallMs } = pair\n      if (conflict) {\n        calls.push({ kind, start: null, end: null, wallMs })\n        continue\n      }\n      if (pair.start < start || pair.end > t) {\n        count(notes, 'outside')\n        continue\n      }\n      if (pair.end === pair.start) count(notes, 'instant')\n      if (wallMs !== null && wallMs > pair.end - pair.start + 100) count(notes, 'timerLonger')\n      calls.push({ kind, start: pair.start - start, end: pair.end - start, wallMs })\n    }\n    if (!conflict) calls.sort((a, b) => a.start - b.start || b.end - a.end)\n    turns.push({\n      ms, observedMs, reportedMs, firstTokenMs, state, timing: conflict ? 'unplaced' : 'events',\n      warnings: notes, calls\n    })\n    turn = null\n  }\n  function codex(e) {\n    const p = e.payload\n    const k = p?.type\n    const isEvent = e.type === 'event_msg'\n    const relevant = isEvent\n      ? begins.has(k) || endings.has(k) || nativeTools.has(k) || nativeEnds.has(k)\n        || k === 'user_message' || k === 'agent_message'\n      : invocations.has(k) || responses.has(k) || k === 'message'\n    if (!relevant) return\n    select('codex')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (isEvent && begins.has(k)) return begin(t, true, p)\n    if (isEvent && endings.has(k)) return finish(t, k === 'turn_aborted' ? 'aborted' : 'complete', p)\n    // A user message can occur in both tracks. Do not split an explicit\n    // turn, or turn the duplicate prompt in an older rollout into a new turn.\n    const prompt = k === 'user_message' || (k === 'message' && p.role === 'user')\n    if (prompt && !turn?.explicit && (!turn || turn.progress)) return begin(t)\n    // Do not open a turn for the preamble in a rollout.\n    if (!turn && k === 'message' && p.role !== 'assistant' && p.role !== 'user') return\n    observe(t)\n    if (!prompt) turn.progress = true\n    if (invocations.has(k)) pair(turn.main, p.call_id, t, category(p.name))\n    if (responses.has(k)) pair(turn.main, p.call_id, t, null, headerMs(p.output))\n    if (nativeTools.has(k)) pair(turn.native, p.call_id, t, nativeTools.get(k))\n    if (nativeEnds.has(k)) pair(turn.native, p.call_id, t)\n  }\n  function claude(e) {\n    if (e.isSidechain === true || e.isMeta === true || e.isCompactSummary === true) return\n    const end = e.type === 'system' && e.subtype === 'turn_duration'\n    if (!end && (!e.message || (e.type !== 'user' && e.type !== 'assistant'))) return\n    const content = e.message?.content\n    if (!end && !Array.isArray(content) && typeof content !== 'string') return\n    select('claude')\n    const t = instant(e.timestamp)\n    if (t === null) return count(warnings, 'timestamp')\n    if (end) {\n      if (turn) finish(t, 'complete', { duration_ms: e.durationMs })\n      return\n    }\n    const parts = Array.isArray(content) ? content : []\n    const result = parts.some(p => p?.type === 'tool_result')\n    if (e.type === 'user' && !result) return begin(t, true)\n    observe(t)\n    for (const part of parts) {\n      if (part?.type === 'tool_use' && e.type === 'assistant') {\n        pair(turn.main, part.id, t, category(part.name))\n      } else if (part?.type === 'tool_result' && e.type === 'user') {\n        pair(turn.main, part.tool_use_id, t)\n      }\n    }\n  }\n  function line(s) {\n    if (++records > limits.records) throw new Error('tooManyRecords')\n    if (s === null || s.length > limits.lineChars) return count(warnings, 'longLine')\n    if (!s.trim()) return\n    let e\n    try { e = JSON.parse(s) } catch { return count(warnings, 'invalidJson') }\n    if (!e || typeof e !== 'object') return count(warnings, 'invalidJson')\n    if (e.type === 'event_msg' || e.type === 'response_item') codex(e)\n    else claude(e)\n  }\n  function done() {\n    if (turn) finish(turn.last, turn.explicit && source === 'codex' ? 'open' : 'inferred')\n    if (!turns.length) throw new Error('unsupported')\n    return { version: 1, source, warnings, turns }\n  }\n  return { line, done }\n}\n\n// Shared, bounded line reader for File streams in the browser and files/stdin\n// in Node. A giant base64 attachment cannot grow carry without limit.\nasync function readTrace(chunks) {\n  const reader = createReader()\n  const decoder = new TextDecoder()\n  let bytes = 0, carry = '', over = false\n  function append(s) {\n    let start = 0\n    while (start < s.length) {\n      const end = s.indexOf('\\n', start)\n      const until = end < 0 ? s.length : end\n      if (!over) {\n        if (carry.length + until - start > limits.lineChars) {\n          over = true\n          carry = ''\n        } else carry += s.slice(start, until)\n      }\n      if (end < 0) break\n      reader.line(over ? null : carry)\n      start = end + 1\n      carry = ''\n      over = false\n    }\n  }\n  for await (const bytesIn of chunks) {\n    bytes += bytesIn.byteLength\n    if (bytes > limits.bytes) throw new Error('tooLarge')\n    append(decoder.decode(bytesIn, { stream: true }))\n  }\n  append(decoder.decode())\n  if (carry || over) reader.line(over ? null : carry)\n  return reader.done()\n}\n\nconst parseTrace = text => readTrace([new TextEncoder().encode(text)])\n\n\nasync function* bytes(blob) {\n  // slice().arrayBuffer() also works on engines without async File.stream().\n  const size = 512 * 1024\n  let last = 0\n  for (let start = 0; start < blob.size; start += size) {\n    yield new Uint8Array(await blob.slice(start, start + size).arrayBuffer())\n    const progress = Math.floor(100 * Math.min(start + size, blob.size) / blob.size)\n    if (progress !== last) self.postMessage({ progress })\n    last = progress\n  }\n}\nself.onmessage = async ({ data }) => {\n  try {\n    self.postMessage({ trace: await readTrace(bytes(data)) })\n  } catch (e) {\n    const known = ['unsupported', 'mixed', 'tooLarge', 'tooManyTurns', 'tooManyCalls', 'tooManyRecords']\n    self.postMessage({ error: known.includes(e.message) ? e.message : 'unreadable' })\n  }\n}\n"
+// Sweep start/end boundaries once. Durations are integer milliseconds. Spans
+// are half-open, so a call ending at the next call's start never overlaps it.
+function measure(turn) {
+  if (turn.timing !== 'events') return null
+  const edges = []
+  const solo = turn.calls.map(() => 0)
+  let sumMs = 0
+  for (const [i, { start, end }] of turn.calls.entries()) {
+    if (end <= start) continue
+    edges.push([start, i, 1], [end, i, -1])
+    sumMs += end - start
+  }
+  edges.sort((a, b) => a[0] - b[0] || a[2] - b[2])
+
+  const active = new Set()
+  const segments = []
+  let coveredMs = 0, parallelMs = 0, peak = 0, last = 0, longestGap = null
+  function account(end) {
+    if (end === last) return
+    const count = active.size
+    const only = count === 1 ? active.values().next().value : null
+    const segment = { start: last, end, count, only }
+    segments.push(segment)
+    const length = end - last
+    if (only !== null) solo[only] += length
+    if (count > 0) coveredMs += length
+    if (count > 1) parallelMs += length
+    if (!count && (!longestGap || length > longestGap.end - longestGap.start)) {
+      longestGap = segment
+    }
+    peak = Math.max(peak, count)
+    last = end
+  }
+  for (const [time, index, change] of edges) {
+    account(time)
+    if (change > 0) active.add(index)
+    else active.delete(index)
+  }
+  account(turn.ms)
+  return {
+    sumMs, coveredMs, parallelMs, peak, solo, segments, longestGap,
+    uncoveredMs: turn.ms - coveredMs,
+    excessMs: sumMs - coveredMs
+  }
+}
+
+// Keep every other interval fixed. Only parts of the removed tail that were
+// previously covered by this call alone can change the union.
+function shorten(turn, stats, index, percent) {
+  if (!stats || !turn.calls[index] || !Number.isInteger(percent) || percent < 0 || percent > 100) {
+    throw new RangeError('invalidScenario')
+  }
+  const call = turn.calls[index]
+  const cutMs = Math.round((call.end - call.start) * percent / 100)
+  const newEnd = call.end - cutMs
+  const released = []
+  let freedMs = 0
+  for (const s of stats.segments) {
+    if (s.only !== index || s.end <= newEnd) continue
+    const start = Math.max(s.start, newEnd)
+    released.push({ start, end: s.end })
+    freedMs += s.end - start
+  }
+  return { newEnd, cutMs, freedMs, maskedMs: cutMs - freedMs, afterMs: stats.coveredMs - freedMs, released }
+}
+
+function longestCall(turn) {
+  let longest = -1, length = 0
+  if (turn.timing === 'events') {
+    turn.calls.forEach((c, i) => {
+      if (c.end - c.start > length) {
+        longest = i
+        length = c.end - c.start
+      }
+    })
+  }
+  return longest
+}
+
+function defaultTurn(trace) {
+  let index = 0, best = -1
+  // Prefer a measurable call, then a usable clock, then elapsed time.
+  trace.turns.forEach((t, i) => {
+    const tier = longestCall(t) >= 0 ? 2 : Number(t.timing === 'events')
+    const score = tier * 1e12 + t.ms
+    if (score >= best) {
+      index = i
+      best = score
+    }
+  })
+  return index
+}
+
+
+const kinds = {
+  shell: ['Shell', '终端', '#2854d9'], read: ['Read', '读取', '#08857f'],
+  search: ['Search', '搜索', '#257889'], web: ['Web', '网络', '#048d81'],
+  write: ['Edit', '编辑', '#d6811c'], mcp: ['MCP', 'MCP', '#8460c8'],
+  agent: ['Agent', '子代理', '#8057b9'], input: ['Input', '询问', '#b1583c'],
+  wait: ['Wait', '等待', '#637894'], code: ['Code', '代码', '#3258d3'],
+  plan: ['Plan', '计划', '#986334'], other: ['Other', '其他', '#536678']
+}
+const sourceName = source => source === 'codex' ? 'Codex' : 'Claude Code'
+const kindName = (kind, zh) => kinds[kind][zh ? 1 : 0]
+const stateName = (state, zh) => ({
+  complete: ['Complete', '已结束'], partial: ['Partial', '边界不全'],
+  inferred: ['Last event', '止于末条事件'], open: ['Open', '未结束'],
+  aborted: ['Interrupted', '已中断']
+})[state][zh ? 1 : 0]
+
+function time(ms, zh = false) {
+  if (ms == null) return '—'
+  if (ms > 0 && ms < 1000) return ms + (zh ? '毫秒' : 'ms')
+  if (ms >= 600000) {
+    const total = Math.round(ms / 1000)
+    const h = Math.floor(total / 3600), m = Math.floor(total / 60) % 60, s = total % 60
+    return [h && h + (zh ? '时' : 'h'), m && m + (zh ? '分' : 'm'), s && s + (zh ? '秒' : 's')].filter(Boolean).join(zh ? '' : ' ')
+  }
+  return Number((ms / 1000).toFixed(ms < 10000 ? 3 : 2)) + (zh ? '秒' : 's')
+}
+
+// A CSS node per edge can freeze the page on traces with tens of thousands
+// of calls. For very dense traces only, snap positions to a visual pixel grid.
+// The measurement and the what-if calculation always use the original segments.
+function bands(segments, ms, columns = 1600) {
+  if (segments.length <= columns || !ms) return segments
+  const snap = n => Math.round(Math.round(n / ms * columns) * ms / columns)
+  const out = []
+  for (const s of segments) {
+    const start = snap(s.start), end = snap(s.end)
+    if (start === end) continue
+    const last = out.at(-1)
+    if (last && last.end === start && last.count === s.count) last.end = end
+    else out.push({ start, end, count: s.count })
+  }
+  return out
+}
+function tick(ms, zh = false) {
+  if (ms < 1000) return time(ms, zh)
+  if (ms < 60000) return time(Math.round(ms / 100) * 100, zh)
+  if (ms < 600000) return time(Math.round(ms / 1000) * 1000, zh)
+  const seconds = Math.round(ms / 1000)
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2,'0')
+}
+
+function headline(t, s, zh) {
+  const f = n => time(n, zh)
+  if (!s) return zh ? '这轮的时间记录不一致' : 'This turn has conflicting timestamps'
+  if (!s.coveredMs) return zh ? '没有可定位的工具耗时' : 'No timed calls in this turn'
+  if (!s.excessMs) {
+    if (t.calls.filter(c => c.end > c.start).length === 1) {
+      return zh ? '一项调用占用 ' + f(s.coveredMs) : 'One call covered ' + f(s.coveredMs)
+    }
+    return zh ? '调用依次进行，共占 ' + f(s.coveredMs) : 'Calls ran in sequence for ' + f(s.coveredMs)
+  }
+  return zh ? '调用共计 ' + f(s.sumMs) + '，去重后 ' + f(s.coveredMs) : f(s.sumMs) + ' of calls fit into ' + f(s.coveredMs)
+}
+
+function summary(trace, index, zh = false, selected, percent = 50) {
+  const t = trace.turns[index], s = measure(t), f = n => time(n, zh)
+  const turnNo = trace.number ?? index + 1
+  const out = ['**Waitscope · ' + sourceName(trace.source) + ' · ' + (zh ? '第 ' + turnNo + ' 轮' : 'Turn ' + turnNo) + '**',
+    headline(t, s, zh), '']
+  const row = (en, cn, value) => out.push('- ' + (zh ? cn : en) + ' · **' + value + '**')
+  row('Boundary', '轮次状态', stateName(t.state, zh))
+  row('Event span', '事件跨度', f(t.observedMs))
+  if (t.reportedMs != null) row('Reported duration', '客户端报告时长', f(t.reportedMs))
+  if (t.firstTokenMs != null) row('Reported first token', '首个词元时间', f(t.firstTokenMs))
+  row('Paired calls', '配对调用数', t.calls.length)
+  if (s) {
+    row('Call sum', '调用总和', f(s.sumMs))
+    row('Covered', '调用覆盖', f(s.coveredMs))
+    row('At least two open', '并行时长', f(s.parallelMs))
+    row('No paired call', '无配对调用', f(s.uncoveredMs))
+    row('Peak open calls', '峰值并行数', s.peak)
+    const i = selected ?? longestCall(t)
+    if (i >= 0) {
+      const c = t.calls[i]
+      row(selected == null ? 'Longest call' : 'Selected call', selected == null ? '最长调用' : '所选调用', '#' + (i + 1) + ' ' + kindName(c.kind, zh) + '  ' + f(c.end - c.start))
+      row('Only this call open', '仅此调用覆盖', f(s.solo[i]))
+      if (c.wallMs != null) row('Reported tool timer', '工具自报时长', f(c.wallMs))
+      row('Coverage reduction at ' + percent + '% trim, fixed starts', '起点不变，缩短 ' + percent + '% 后覆盖减少', f(shorten(t, s, i, percent).freedMs))
+    }
+  }
+  if (Object.keys(t.warnings).length || Object.keys(trace.warnings).length) {
+    const counts = [...Object.entries(trace.warnings), ...Object.entries(t.warnings)].map(([k, n]) => k + ' × ' + n)
+    row('Data notes', '数据提示', counts.join(', '))
+  }
+  out.push('', zh ? '调用跨度可能含等待。未覆盖的时间无法直接归因。' : 'Call spans can include waiting. Uncovered time has no inferred cause.')
+  return out.join('\n') + '\n'
+}
+
+function asJson(trace, index) {
+  const turns = trace.turns.flatMap((t, i) => {
+    if (index != null && i !== index) return []
+    const s = measure(t)
+    const stats = s && {
+      sumMs: s.sumMs, coveredMs: s.coveredMs, parallelMs: s.parallelMs,
+      excessMs: s.excessMs, uncoveredMs: s.uncoveredMs, peak: s.peak,
+      soloMs: s.solo, longestGapMs: s.longestGap ? s.longestGap.end - s.longestGap.start : 0
+    }
+    return [{ number: i + 1, ...t, stats }]
+  })
+  return JSON.stringify({ ...trace, turns }, null, 2) + '\n'
+}
+
+const mark = '<rect width="36" height="36" rx="10" fill="#254dda"/><g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M8 11v9m6.7-4v10m6.6-16v10m6.7-4v10"/></g>'
+
+// The same SVG is generated by the browser, CLI, and the README build.
+// All strings below come from fixed labels or numbers in the projection.
+function timelineSvg(trace, index, zh = false, selected, percent = 50) {
+  const t = trace.turns[index], stats = measure(t), f = n => time(n, zh)
+  const pick = (en, cn) => zh ? cn : en
+  const chosen = selected ?? longestCall(t)
+  const focus = stats && chosen >= 0 ? shorten(t, stats, chosen, percent) : null
+  const indices = t.calls.map((_, i) => i)
+  if (indices.length > 10) {
+    indices.sort((a, b) => {
+      const weight = i => i === chosen ? Infinity : t.calls[i].end - t.calls[i].start
+      return weight(b) - weight(a)
+    })
+    indices.length = 10
+    indices.sort((a, b) => a - b)
+  }
+  const rows = stats ? indices.length : 0
+  const maxId = indices.reduce((max, i) => Math.max(max, i + 1), 0)
+  const height = 358 + rows * 42
+  const spans = [], ink = '#142c3c', grey = '#50657a', blue = '#254dda'
+  const rnd = n => Math.round(n * 100) / 100
+  const rect = (x, y, w, h, color, r = 0) => spans.push('<rect x="' + rnd(x) + '" y="' + y + '" width="' + rnd(w) + '" height="' + h + '" rx="' + r + '" fill="' + color + '"/>')
+  const txt = (x, y, str, size, weight = 500, color = ink, align = 'start') => {
+    spans.push('<text x="' + rnd(x) + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '" fill="' + color + '" text-anchor="' + align + '">' + str + '</text>')
+  }
+  const pos = n => 198 + n * 728 / (t.ms || 1)
+  const band = (a, b, y, h, color, r = 0) => {
+    if (b > a) rect(pos(a), y, Math.max(0.7, pos(b) - pos(a)), h, color, r)
+  }
+  rect(0, 0, 1080, height, '#f4f7fc', 18)
+  rect(14, 14, 1052, height - 28, '#fff', 13)
+  spans.push('<g transform="translate(46 38)">' + mark + '</g>')
+  txt(94, 65, 'Waitscope', 26, 750)
+  txt(1032, 63, sourceName(trace.source) + '   /   ' + pick('Turn ', '轮次 ') + (trace.number ?? index + 1) + '   /   ' + stateName(t.state, zh), 18, 550, grey, 'end')
+  const title = headline(t, stats, zh)
+  txt(46, 125, title, title.length > 41 || (zh && title.length > 26) ? 32 : 39, 720)
+  const subtitle = stats ? [
+    f(t.ms) + pick(' elapsed', ' 总时长'),
+    f(stats.parallelMs) + pick(' with overlapping calls', ' 有并行调用'),
+    f(stats.uncoveredMs) + pick(' with no paired call', ' 无配对调用')
+  ] : [pick('Reported duration  ', '报告时长  ') + f(t.reportedMs), pick('Event span  ', '事件跨度  ') + f(t.observedMs)]
+  txt(46, 160, subtitle.join('     /     '), subtitle.join('').length > 74 ? 16 : 19, 500, grey)
+  if (stats) {
+    for (let i = 0; i <= 4; i++) {
+      const n = t.ms * i / 4
+      if (!n && i) continue
+      rect(pos(n), 209, 1, 36 + rows * 42, '#e1e8f1')
+      txt(pos(n), 199, tick(Math.round(n), zh), 15, 500, grey, i === 4 ? 'end' : i === 0 ? 'start' : 'middle')
+    }
+    txt(46, 235, pick('Coverage', '调用覆盖'), 18, 650)
+    rect(198, 217, 728, 18, '#e3eaf2')
+    for (const s of bands(stats.segments, t.ms)) {
+      if (s.count) band(s.start, s.end, 217, 18, s.count > 1 ? 'url(#overlap)' : '#778fc3')
+    }
+    for (const r of bands(focus?.released ?? [], t.ms)) band(r.start, r.end, 217, 18, '#ffc468')
+    txt(1032, 234, f(stats.coveredMs), f(stats.coveredMs).length > 9 ? 13 : 18, 650, ink, 'end')
+    for (const [row, i] of indices.entries()) {
+      const c = t.calls[i], y = 274 + row * 42, on = chosen === i
+      if (on) rect(34, y - 25, 1012, 38, '#eef3ff', 6)
+      txt(46, y, String(i + 1).padStart(2, '0'), 15, 500, grey)
+      txt(maxId > 999 ? 109 : 90, y, kindName(c.kind, zh), maxId > 999 ? 15 : 18, on ? 700 : 550, on ? blue : ink)
+      band(c.start, c.end, y - 16, 19, kinds[c.kind][2], 4)
+      if (on && focus) band(focus.newEnd, c.end, y - 16, 19, 'url(#trim)', 2)
+      txt(1032, y, f(c.end - c.start), f(c.end - c.start).length > 9 ? 13 : 18, on ? 700 : 500, on ? blue : ink, 'end')
+    }
+  } else {
+    txt(46, 219, pick('Timeline withheld. Tool positions are unreliable.', '时间戳不可靠，已停用时间轴。'), 21, 600)
+  }
+  const footer = height - 80
+  if (focus) {
+    const name = kindName(t.calls[chosen].kind, zh) + ' #' + (chosen + 1)
+    const conclusion = zh ? name + ' 缩短 ' + percent + '%，调用覆盖减少 ' + f(focus.freedMs) :
+      'Shorten ' + name + ' by ' + percent + '%   /   ' + f(focus.freedMs) + ' less coverage'
+    txt(46, footer, conclusion, 22, 700, blue)
+  } else {
+    txt(46, footer, pick('No timed call to shorten.', '没有可模拟的计时调用。'), 19, 600, grey)
+  }
+  const flag = (rows < t.calls.length && stats ? pick('Selected rows only. ', '仅显示部分调用。') : '')
+    + (Object.keys(t.warnings).length || Object.keys(trace.warnings).length ? pick('Data notes present. ', '存在数据提示。') : '')
+  const note = focus ? pick('Fixed starts. Actual time saved is unknown.', '起点不变。无法据此预测实际提速。') : pick('Only observed timings are included.', '仅包含可观测的计时。')
+  txt(46, footer + 35, flag + note, flag.length > 25 ? 14 : 16, 500, grey)
+  txt(1032, footer + 35, 'yanyadua.github.io/waitscope', 16, 550, grey, 'end')
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="' + height + '" viewBox="0 0 1080 ' + height + '" role="img" aria-labelledby="title">' +
+    '<title id="title">Waitscope · ' + title + '</title><defs>' +
+    '<pattern id="overlap" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#233f7a"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#6886bc" stroke-width="2"/></pattern>' +
+    '<pattern id="trim" patternUnits="userSpaceOnUse" width="8" height="8"><rect width="8" height="8" fill="#fff" fill-opacity=".74"/><path d="M-2 2l4-4M0 8l8-8M6 10l4-4" stroke="#fff" stroke-width="2"/></pattern>' +
+    '</defs><g font-family="Avenir Next,system-ui,Segoe UI,Arial,sans-serif" style="font-variant-numeric:tabular-nums">' +
+    spans.join('\n') + '</g></svg>\n'
+}
+
+const strokes = {
+  open: 'M4 18v2h16v-2M12 16V3m-5 5 5-5 5 5',
+  save: 'M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5',
+  next: 'm9 6 6 6-6 6', prev: 'm15 6-6 6 6 6', down: 'm6 9 6 6 6-6',
+  close: 'M6 6l12 12M18 6 6 18',
+  link: 'M13 5h6v6M18.5 5.5 7 17M10 5H5v14h14v-5',
+  copy: 'M9 9h11v12H9zM15 6V3H4v12h2',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 15v2',
+  check: 'm4 12 5 5L20 6',
+  help: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-1 .6-1.2 1.1-1.2 2.3M12 16.5v.1',
+  alert: 'M12 3 2 20h20L12 3Zm0 6v5m0 3v.1',
+  shell: 'm4 6 6 6-6 6m8 0h8',
+  code: 'm8 6-6 6 6 6m8-12 6 6-6 6m-3-14-2 16',
+  read: 'M5 3h9l5 5v13H5zM14 3v5h5M9 12h6m-6 4h4',
+  write: 'M4 16 17 3l4 4L8 20l-5 1 1-5Zm10-10 4 4',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
+  web: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18Z',
+  mcp: 'M8 7V3m8 4V3M5 7h14v3a7 7 0 0 1-14 0Zm7 10v4',
+  agent: 'M8 5a3 3 0 1 0 0 .1M5 8v9h5m6-1a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM5 11h11m6 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  input: 'M3 4h18v13H9l-5 4v-4H3ZM8 10h8',
+  wait: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',
+  plan: 'M9 5h12M9 12h12M9 19h12M3 5h1m-1 7h1m-1 7h1',
+  other: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
+  sliders: 'M3 8h3m4 0h11M3 16h10m4 0h4M6 6h4v4H6zm7 8h4v4h-4z',
+  wave: 'M3 12h3l3-8 5 16 3-8h4',
+  play: 'M7 4v16l13-8Z', chart: 'M4 5h7M8 12h12M4 19h13'
+}
+const icon = (name, size = 17) =>
+  '<svg aria-hidden="true" focusable="false" width="' + size + '" height="' + size +
+  '" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+  (strokes[name] || strokes.other) + '"/></svg>'
+
+
+// DEMOS, WORKER and MAX_BYTES are compiled into this file by scripts/build.mjs.
+// Only fixed labels, icons and projected numeric measurements enter the DOM.
+const $ = id => document.getElementById(id)
+const options = new URLSearchParams(location.search)
+const shared = JSON.parse($('initial').textContent)
+const launch = options.get('example') === 'claude' ? 'claude' : 'codex'
+let zh = options.has('lang') ? options.get('lang') === 'zh' : (shared?.zh ?? /^zh/i.test(navigator.language))
+let mode = shared ? 'shared' : launch
+let local = null, trace, index, t, stats, selected, cut, rowStart, worker
+let viewRange = 'time'
+const l = (en, cn) => zh ? cn : en
+const f = n => time(n, zh)
+const kind = c => kindName(c.kind, zh)
+const number = i => mode === 'shared' ? shared.number : i + 1
+const turnName = i => l('Turn ' + number(i), '第 ' + number(i) + ' 轮')
+const repoURL = 'https://github.com/Yanyadua/waitscope'
+const external = (url, label) => `<a target="_blank" rel="noopener noreferrer" href="${url}">${label}${icon('link', 14)}</a>`
+const labels = {
+  invalidJson: ['Invalid JSON records skipped', '跳过无效 JSON 行'],
+  longLine: ['Oversize records skipped', '跳过过长的行'],
+  timestamp: ['Missing or invalid timestamps', '时间戳无效或缺失'],
+  duplicate: ['Repeated call IDs', '调用标识重复'],
+  missingId: ['Missing or invalid call IDs', '调用标识无效或缺失'],
+  pending: ['Calls without an end excluded', '无结果的调用已排除'],
+  orphan: ['Results without a call excluded', '无起点的返回已排除'],
+  reversed: ['Negative intervals excluded', '负时长区间已排除'],
+  outside: ['Calls outside this turn excluded', '越界调用已排除'],
+  outOfOrder: ['Out-of-order events', '时间戳逆序'],
+  clock: ['Event times and client clock disagree', '事件时间与客户端计时冲突'],
+  missingStart: ['Missing turn start', '缺少轮次起始事件'],
+  turnId: ['Mismatched turn ID', '轮次标识不匹配'],
+  fallback: ['Used native tool events', '采用原生工具事件'],
+  instant: ['Same-time pairs add no coverage', '起止同刻的调用未计时'],
+  timerLonger: ['Reported timers exceed event spans', '工具自报时间超出事件跨度']
+}
+function warnings() {
+  const notes = []
+  for (const [bag, prefix] of [[trace.warnings, l('File', '文件')], [t.warnings, l('Turn', '本轮')]]) {
+    for (const [code, n] of Object.entries(bag)) notes.push(prefix + ' / ' + l(...labels[code]) + ' × ' + n)
+  }
+  if (t.state !== 'complete') notes.push(l('Measured through the last available event.', '仅计至最后一个可用事件。'))
+  return notes.length ? `<div class="warnings">${icon('alert')}<div>${notes.join(' &nbsp; · &nbsp; ')}</div></div>` : ''
+}
+function pickTurn(i) {
+  index = i
+  t = trace.turns[index]
+  stats = measure(t)
+  selected = longestCall(t)
+  cut = 50
+  rowStart = Math.floor(Math.max(0, selected) / perPage) * perPage
+  viewRange = 'time'
+  render()
+}
+function use(which) {
+  mode = which
+  trace = which === 'local' ? local : which === 'shared' ? shared.trace : DEMOS[which]
+  $('notice').hidden = true
+  pickTurn(defaultTurn(trace))
+}
+function render() {
+  document.documentElement.lang = zh ? 'zh-CN' : 'en'
+  document.title = l('Waitscope · Codex and Claude Code turn profiler', 'Waitscope · Codex 和 Claude Code 耗时分析')
+  $('top').innerHTML = `<div class="wrap nav">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true">${mark}</svg><span>Waitscope<small>${l('Local profiler for Codex & Claude Code','Codex 与 Claude Code 本地耗时分析')}</small></span></div>
+    <div class="navlinks">
+      <button data-do="help" class="help" aria-label="${l('How it works','使用方法')}">${icon('help',18)}<span>${l('How it works','使用方法')}</span></button>
+      <button data-do="locale" lang="${zh ? 'en' : 'zh-CN'}">${l('中文','English')}</button>
+      <div class="repo">${external(repoURL, 'GitHub')}</div>
+    </div>
+    <button class="primary" data-do="open">${icon('open')}${l('Open log', '打开日志')}</button>
+  </div>`
+  const modes = {codex: l('Codex demo','Codex 示例'), claude: l('Claude Code demo','Claude Code 示例')}
+  if (shared) modes.shared = l('Saved report', '离线报告')
+  if (local) modes.local = l('Local ', '本地 ') + sourceName(local.source)
+  const selects = Object.entries(modes).map(([value, text]) =>
+    `<option value="${value}" ${value === mode ? 'selected' : ''}>${text}</option>`).join('')
+  const range = trace.turns.length > 1 ? l(' of ', ' / ') + trace.turns.length : ''
+  $('controls').innerHTML = `<div class="toolbar">
+    <div class="select source">
+      ${icon(mode === 'local' ? 'lock' : mode === 'shared' ? 'chart' : 'play',15)}
+      <span>${modes[mode]}</span>${icon('down',15)}
+      <select id="mode" aria-label="${l('Data source','数据来源')}">${selects}</select>
+    </div>
+    <div class="turns">
+      <button data-do="prev" aria-label="${l('Previous turn','上一轮')}" ${!index?'disabled':''}>${icon('prev',16)}</button>
+      <button class="select choose" data-do="overview" aria-haspopup="dialog">
+        <span>${turnName(index)}<span class="muted">${range}</span></span>${icon('down',14)}
+      </button>
+      <button data-do="next" aria-label="${l('Next turn','下一轮')}" ${index+1===trace.turns.length?'disabled':''}>${icon('next',16)}</button>
+    </div>
+    ${local ? `<button data-do="forget" class="forget">${icon('close',15)}${l('Clear log','清除日志')}</button>` : ''}
+    <div class="actions">
+      <button data-do="copy" id="copy">${icon('copy',16)}<span>${l('Copy summary','复制摘要')}</span></button>
+      <button data-do="save">${icon('save',16)}<span>${l('Save SVG','保存 SVG')}</span></button>
+    </div>
+  </div>`
+  const description = stats ?
+    (l(`This turn lasted <b>${f(t.ms)}</b>. `, `本轮耗时 <b>${f(t.ms)}</b>。`) +
+      (stats.parallelMs ? l(`Two or more calls were open for <b>${f(stats.parallelMs)}</b>.`,
+        `其中 <b>${f(stats.parallelMs)}</b> 有多个调用重叠。`) :
+        l(`There was no paired call for <b>${f(stats.uncoveredMs)}</b>.`,
+          `其中 <b>${f(stats.uncoveredMs)}</b> 没有配对调用覆盖。`)))
+    : l(`The client reported <b>${f(t.reportedMs)}</b>. The event timestamps span <b>${f(t.observedMs)}</b>.`,
+      `客户端报告时长 <b>${f(t.reportedMs)}</b>。事件时间戳跨度 <b>${f(t.observedMs)}</b>。`)
+  $('instrument').innerHTML = `<div class="intro"><div><h1>${headline(t,stats,zh)}</h1><p>${description}</p></div>
+    <div class="state">${sourceName(trace.source)}<span></span>${stateName(t.state,zh)}</div></div>
+    ${warnings()}${stats ? chart() : conflict()}
+    <div id="detail"></div>
+    <div class="facts">${details()}</div>`
+  if (stats) drawRows()
+  $('foot').innerHTML = `<div class="privacy">${icon('lock',15)}<span>${l('Files stay in this tab. Drop a Codex or Claude Code .jsonl here.', '文件仅在本页处理。可拖入 Codex 或 Claude Code 的 .jsonl 文件。')}</span></div>
+    <div class="footlinks"><button data-do="paste">${l('Paste JSONL','粘贴 JSONL')}</button>${external(repoURL + '/releases/latest/download/waitscope.html', l('Offline HTML','离线版'))}${external(repoURL,'GitHub')}</div>`
+  $('drop').innerHTML = `${icon('open',38)} ${l('Drop one .jsonl file to inspect it locally','松开以在本地分析一个 .jsonl 文件')}`
+}
+function details() {
+  const facts = [[l('Paired calls','配对调用'),t.calls.length]]
+  if (stats) {
+    facts.push([l('Peak concurrency', '并发峰值'),stats.peak],
+      [l('Uncovered', '无调用覆盖'), f(stats.uncoveredMs)],
+      [l('Longest gap', '最长空档'), f(stats.longestGap ? stats.longestGap.end-stats.longestGap.start : 0)])
+  }
+  if (t.firstTokenMs != null) facts.push([l('First token', '首个词元'), f(t.firstTokenMs)])
+  return facts.map(([title,value]) => `<span>${title} <b>${value}</b></span>`).join('')
+}
+function conflict() {
+  const timers = t.calls.filter(c => c.wallMs != null)
+  return `<div class="empty">
+    <h2>${l('Timeline unavailable', '无法定位时间轴')}</h2>
+    <p>${l('A replayed log or a missing turn boundary can distort timestamps. Overlap and what-if calculations are disabled for this turn.', '重写的日志或缺失的轮次边界可能导致时间失真。此轮不计算重叠时长，也不做缩时模拟。')}</p>
+    ${timers.length ? `<p>${l('Reported tool timers, longest first (up to 8)', '工具自报时长，按耗时列出前八项')}</p>
+      <div class="timers">${timers.sort((a,b)=>b.wallMs-a.wallMs).slice(0,8).map(c=>`<span>${kind(c)} <b>${f(c.wallMs)}</b></span>`).join('')}</div>` : ''}
+    </div>`
+}
+const left = n => n * 100 / (t.ms || 1)
+const position = (a,b) => `left:${left(a)}%;width:${left(b-a)}%`
+function chart() {
+  const ticks = []
+  for (let i = 0; i <= 6; i++) {
+    if (i && !t.ms) break
+    const n = Math.round(t.ms * i / 6)
+    ticks.push(`<span style="left:${i*100/6}%" title="${n} ms">${tick(n,zh)}</span>`)
+  }
+  const cover = bands(stats.segments, t.ms).map(s => !s.count ? '' :
+    `<i class="${s.count>1 ? 'overlap' : 'single'}" style="${position(s.start,s.end)}" title="${f(s.start)} – ${f(s.end)} · ×${s.count}"></i>`).join('')
+  return `<section class="chart" aria-label="${l('Call timeline', '调用时间轴')}">
+    <div class="ruler lane"><div></div><div class="ticks">${ticks.join('')}</div><div class="colname">${viewRange === 'solo' ? l('Solo','独占') : l('Span','跨度')}</div></div>
+    <div class="lane union">
+      <span class="key">${icon('wave',18)}${l('Coverage','调用覆盖')}</span>
+      <div class="coverage">${cover}<div id="released"></div></div><b>${f(stats.coveredMs)}</b>
+    </div>
+    <div id="rows"></div>
+    <div class="legend">
+      <span><i class="single"></i>${l('One call','单个调用')}</span>
+      <span><i class="overlap"></i>${l('Parallel calls','并行调用')}</span>
+      <span><i class="blank"></i>${l('No paired call','无配对调用')}</span>
+      ${t.calls.length>1 ? `<button data-do="order">${icon('plan',15)}${viewRange === 'time' ? l('Sort by solo time','按独占时长排序') : l('Sort by start','按起点排序')}</button>` : ''}
+    </div>
+    <div id="pages"></div>
+    </section>`
+}
+function order() {
+  const items = t.calls.map((_,i)=>i)
+  if (viewRange === 'solo') items.sort((a,b)=>stats.solo[b]-stats.solo[a])
+  return items
+}
+const perPage = 12
+function drawRows() {
+  const list = order().slice(rowStart,rowStart+perPage)
+  $('rows').innerHTML = list.map(i => {
+    const c = t.calls[i], long = c.end - c.start
+    const label = `${kind(c)} #${i+1}, ${f(c.start)} – ${f(c.end)}, ${f(long)}, ${l('solo','独占')} ${f(stats.solo[i])}`
+    return `<button class="lane row" data-row="${i}" style="--bar:${kinds[c.kind][2]}" title="${label}" aria-label="${label}" aria-pressed="${i===selected}" ${long ? '' : 'disabled'}>
+      <span class="key">${icon(c.kind,17)}${kind(c)}<small>${i+1}</small></span>
+      <span class="track"><i class="bar" style="${position(c.start,c.end)}"></i>${i===selected ? '<i id="tail"></i>':''}</span>
+      <b>${f(viewRange === 'solo' ? stats.solo[i] : long)}</b>
+    </button>`
+  }).join('')
+  if (!list.length) $('rows').innerHTML = `<p class="none">${l('No matching call and result pairs. Try a different turn.', '没有成对的工具记录。可以切换到其他轮次。')}</p>`
+  $('pages').innerHTML = t.calls.length > perPage
+    ? `<div class="paginator"><button data-do="back" ${rowStart?'':'disabled'}>${icon('prev')}${l('Previous','上页')}</button>
+      <span>${rowStart+1}–${rowStart+list.length} / ${t.calls.length}</span>
+      <button data-do="forward" ${rowStart+list.length<t.calls.length?'':'disabled'}>${l('Next','下页')}${icon('next')}</button></div>` : ''
+  drawDetail()
+}
+function drawDetail() {
+  if (selected < 0) {
+    $('detail').innerHTML = `<div class="empty"><p>${l('No call has a positive span. The time outside paired calls is unclassified.', '没有测得正时长的调用，未被调用覆盖的时间无法归因。')}</p></div>`
+    return
+  }
+  const c = t.calls[selected], label = kind(c) + ' #' + (selected+1)
+  $('detail').innerHTML = `<div class="detailpane">
+    <div class="adjust">
+      <label for="cut">${icon('sliders',18)}${l('Shorten ','缩短 ')}${label}<output id="pct" for="cut"></output></label>
+      <input type="range" id="cut" min="0" max="100" step="1" value="${cut}">
+      <div class="ends"><span>${l('Original','原始')} ${f(c.end-c.start)}</span><span>${l('Remove call','移除调用')}</span></div>
+    </div>
+    <div class="result" aria-live="polite"><div id="outcome"></div><div id="reason"></div></div>
+    <div class="selection">
+      <span>${f(c.start)} – ${f(c.end)}</span>
+      <span>${l('Solo','独占')} <b>${f(stats.solo[selected])}</b></span>
+      ${c.wallMs == null ? '' : `<span title="${l('Separate Wall time from the response header','工具返回头中的独立 Wall time')}">${l('Tool timer','工具自报')} <b>${f(c.wallMs)}</b></span>`}
+      ${c.wallMs == null ? '' : `<span>${l('Span − timer','跨度减计时')} <b>${c.wallMs > c.end-c.start ? '−' : ''}${f(Math.abs(c.end-c.start-c.wallMs))}</b></span>`}
+      <button data-do="help">${l('How to read this','这些数值的含义')}${icon('help',15)}</button>
+    </div>
+  </div>`
+  simulate()
+}
+function simulate() {
+  const c = t.calls[selected], s = shorten(t,stats,selected,cut)
+  $('pct').textContent = cut + '%'
+  $('cut').style.setProperty('--pct', cut + '%')
+  if ($('tail')) $('tail').style.cssText = position(s.newEnd,c.end)
+  $('released').innerHTML = bands(s.released, t.ms).map(r => `<i style="${position(r.start,r.end)}" title="${f(r.start)} – ${f(r.end)}"></i>`).join('')
+  const delta = '<strong>' + f(s.freedMs) + '</strong>'
+  $('outcome').classList.toggle('positive', s.freedMs > 0)
+  $('outcome').innerHTML = l(delta + ' less coverage', '覆盖减少 ' + delta) +
+    `<span>${f(stats.coveredMs)} → ${f(s.afterMs)}</span>`
+  $('reason').textContent = l(
+    'Trim ' + f(s.cutMs) + ' from the end. Other calls still cover ' + f(s.maskedMs) + ' of that time. Starts stay fixed.',
+    '从末尾裁去 ' + f(s.cutMs) + '，其中 ' + f(s.maskedMs) + ' 仍有其他调用。各调用起点不变。')
+}
+
+// Keep the overview lightweight. Never retain the per-call sweep for every turn.
+function overview() {
+  const list = trace.turns.map((tr,i) => {
+    const s = measure(tr)
+    return {
+      i, elapsed: s ? tr.ms : tr.reportedMs, cover: s?.coveredMs ?? null,
+      gap: s ? s.longestGap ? s.longestGap.end-s.longestGap.start : 0 : null,
+      peak: s?.peak ?? null, note: tr.timing !== 'events' || tr.state !== 'complete' || Object.keys(tr.warnings).length
+    }
+  })
+  const pageSize = 30
+  let page = Math.floor(index / pageSize)
+  dialog(l('Choose a turn', '选择轮次'), `<div class="sorter">
+    <span>${trace.turns.length}${l(' turns', ' 轮')}</span>
+    <label>${l('Sort by', '排序方式')}
+      <select id="sort">
+        <option value="i">${l('Log order', '日志顺序')}</option>
+        <option value="elapsed">${l('Longest turn', '轮次耗时')}</option>
+        <option value="gap">${l('Longest gap', '最长空档')}</option>
+        <option value="cover">${l('Most coverage', '调用覆盖')}</option>
+      </select>
+    </label></div>
+    <div class="mini headerow"><span>${l('Turn','轮次')}</span><span>${l('Elapsed','耗时')}</span><span>${l('Covered','覆盖')}</span><span>${l('Max gap','最大空档')}</span></div>
+    <div id="overview"></div>
+    <div id="more-turns" class="paginator"></div>
+    <p class="hint">${l('A warning means this turn has data notes. Dashes mark unreliable intervals.', '警告标记表示这轮有数据提示。时间不可靠的区间会显示为横线。')}</p>`)
+  function rows() {
+    const start = page * pageSize
+    $('overview').innerHTML = list.slice(start,start+pageSize).map(r=>`
+      <button class="mini" data-turn="${r.i}" aria-current="${r.i===index}">
+        <span>${number(r.i)}${r.note?icon('alert',14):''}</span><span>${f(r.elapsed)}</span>
+        <span>${f(r.cover)}</span><span>${f(r.gap)}</span>
+      </button>`).join('')
+    if (list.length > pageSize) {
+      $('more-turns').innerHTML = `<button id="earlier" ${page?'':'disabled'}>${l('Previous','上一页')}</button>
+        <span>${page+1} / ${Math.ceil(list.length/pageSize)}</span>
+        <button id="later" ${start+pageSize<list.length?'':'disabled'}>${l('Next','下一页')}</button>`
+      $('earlier').onclick = () => { page--; rows() }
+      $('later').onclick = () => { page++; rows() }
+    }
+    $('overview').scrollTop = 0
+  }
+  $('sort').onchange = e => {
+    const by = e.target.value
+    list.sort((a,b)=>by==='i' ? a.i-b.i : (b[by] ?? -1)-(a[by] ?? -1) || a.i-b.i)
+    page = 0
+    rows()
+  }
+  rows()
+  $('overview').querySelector('[aria-current="true"]')?.scrollIntoView({block:'nearest'})
+}
+
+function dialog(title, content) {
+  const el = $('dialog')
+  el.innerHTML = `<div class="dialog-top"><h2 id="dialog-title">${title}</h2>
+    <button data-do="close" aria-label="${l('Close','关闭')}">${icon('close',21)}</button></div>${content}`
+  if (!el.open) el.showModal()
+}
+function help() {
+  const items = [
+    [l('Open one conversation','打开一个会话'),
+      l('Choose a .jsonl file or drag it onto this page. A turn ends at its recorded finish or the last observed event. Gaps between turns are excluded.', '选择或拖入一个 .jsonl 文件。每轮止于结束事件或最后一条可用记录，轮次间的空档不计入本轮。')],
+    [l('Find your file','常见的文件位置'), '<code>~/.codex/sessions/…/rollout-*.jsonl</code><br><code>~/.claude/projects/…/*.jsonl</code>'],
+    [l('Read the ruler','看懂时间轴'),
+      l('Each bar runs from a tool call to its matching result. Coverage counts a moment only once. The striped section at the top means at least two calls were open. A gap has no known cause. Call spans can include approval and queue time.', '每根色条从工具发起延伸至结果返回。覆盖时间按并集合并，顶部斜纹表示多个调用同时处于打开状态。空档原因未知。调用跨度可能包含审批和排队。')],
+    [l('Select a call and drag','选择调用并拖动滑块'),
+      l('Solo time is covered only by that call. The slider trims its striped tail while every start stays fixed. Gold marks time that would become uncovered. Only newly uncovered time changes the total. This cannot predict actual speedups or dependency changes.', '独占时间指仅此调用处于打开状态的时间。滑块裁去条形末尾的斜纹区，其他调用的起点不变。金色标出新增空档。只有新增空档会改变覆盖总时长，不能据此预测实际加速或依赖变化。')],
+    [l('Independent clocks','独立计时'),
+      l('The Codex tool timer is the Wall time in a recognized response header. First token is the client’s time_to_first_token_ms. Neither is added to coverage. The difference between clocks has no known cause. Replayed timestamps can be unreliable.', '工具自报时长来自可识别的 Codex 响应头 Wall time。首个词元时间来自客户端 time_to_first_token_ms。两者都不叠加到覆盖时长。计时差额无法单独归因。重写日志的时间戳可能不可靠。')],
+    [l('Privacy and limits','隐私与限制'),
+      l('Files up to 256 MiB are processed in memory. No log is sent or saved. The SVG and summary contain timing patterns and generic tool categories. Review them before sharing. Use the offline download for sensitive work.', '在本页内存中处理不超过 256 MiB 的文件。日志不会上传或保存。SVG 和摘要保留相对时间与通用工具类别，分享前请检查。处理敏感内容时建议使用离线版。')]
+  ]
+  dialog(l('How Waitscope works','使用 Waitscope'), items.map(([a,b])=>`<h3>${a}</h3><p>${b}</p>`).join('') +
+    `<div class="dialog-actions"><button data-do="paste">${l('Paste JSONL','粘贴 JSONL')}</button><button class="primary" data-do="open">${icon('open')}${l('Open log','打开日志')}</button></div>`)
+}
+function errorNotice(code) {
+  const messages = {
+    unsupported: ['No supported turns found. Open a Codex rollout or Claude Code .jsonl transcript.', '找不到可识别的轮次。请打开 Codex 或 Claude Code 的 .jsonl 会话文件。'],
+    mixed: ['This file mixes Codex and Claude Code records. Open one conversation at a time.', '此文件混用了两种格式。请分开导入每个会话。'],
+    multiple: ['Drop a single .jsonl file at a time.', '每次只拖入一个 .jsonl 文件。'],
+    tooLarge: ['The file exceeds 256 MiB. Try a smaller transcript.', '文件超过 256 MiB，请换一个更小的会话。'],
+    limit: ['This file exceeds the event limit. Try one shorter session.', '文件超过事件数量上限，请使用更短的会话。'],
+    unreadable: ['Could not read the file. Try a readable UTF-8 .jsonl file in a recent browser.', '读取失败。请在新版浏览器中打开可读的 UTF-8 .jsonl 文件。']
+  }
+  const message = messages[code] || messages.limit
+  $('notice').hidden = false
+  $('notice').innerHTML = `${icon('alert')}<span>${l(...message)}</span><button data-do="dismiss" aria-label="${l('Close','关闭')}">${icon('close')}</button>`
+  $('notice').scrollIntoView({block:'nearest'})
+}
+function stopWorker() {
+  worker?.terminate()
+  worker = null
+}
+function readFile(file) {
+  if (!file) return
+  stopWorker()
+  if (file.size > MAX_BYTES) return errorNotice('tooLarge')
+  $('notice').hidden = true
+  dialog(l('Reading locally','本地读取中'), `<progress max="100" value="0" id="progress"></progress><p>${l('Close to cancel.','关闭此窗口可取消。')}</p>`)
+  const url = URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'}))
+  try {
+    const active = worker = new Worker(url)
+    active.onmessage = ({ data }) => {
+      if (worker !== active) return
+      if (data.progress != null) { $('progress').value = data.progress; return }
+      stopWorker()
+      $('dialog').close()
+      if (data.error) return errorNotice(data.error)
+      local = data.trace
+      use('local')
+      $('controls').scrollIntoView({block:'nearest'})
+      $('status').textContent = l('Local log ready','本地日志已载入')
+    }
+    active.onerror = () => {
+      if (worker !== active) return
+      stopWorker()
+      $('dialog').close()
+      errorNotice('unreadable')
+    }
+    active.postMessage(file)
+  } catch {
+    stopWorker()
+    $('dialog').close()
+    errorNotice('unreadable')
+  } finally { URL.revokeObjectURL(url) }
+}
+function download() {
+  const svg = timelineSvg(trace,index,zh,selected,cut)
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}))
+  a.download = 'waitscope-turn-' + number(index) + '.svg'
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000)
+}
+async function copy() {
+  const value = summary(trace,index,zh,selected,cut)
+  try {
+    await navigator.clipboard.writeText(value)
+    const b = $('copy'), old = b.innerHTML
+    if (b.dataset.copied) return
+    b.dataset.copied = '1'
+    b.innerHTML = icon('check') + l('Copied','已复制')
+    $('status').textContent = l('Summary copied','摘要已复制')
+    setTimeout(()=>{ b.innerHTML = old; delete b.dataset.copied }, 1800)
+  } catch {
+    dialog(l('Copy this summary','复制这份摘要'), '<textarea id="manual" readonly aria-labelledby="dialog-title" rows="12"></textarea>')
+    $('manual').value = value
+    $('manual').select()
+  }
+}
+function paste() {
+  dialog(l('Paste one JSONL transcript','粘贴一个 JSONL 会话'),
+    `<p>${l('Read locally, one JSON object per line.','仅在本页分析，每行一个 JSON 对象。')}</p>
+      <textarea id="text" rows="8" wrap="off" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-labelledby="dialog-title"></textarea>
+      <div class="dialog-actions"><button data-do="close">${l('Cancel','取消')}</button><button class="primary" data-do="parse">${l('Analyze locally','本地分析')}</button></div>`)
+  $('text').focus()
+}
+document.addEventListener('click', event => {
+  const b = event.target.closest('button')
+  if (!b || b.disabled) return
+  if (b.dataset.turn != null) {
+    $('dialog').close()
+    pickTurn(Number(b.dataset.turn))
+    document.querySelector('.choose').focus({preventScroll:true})
+    return
+  }
+  if (b.dataset.row != null) {
+    selected = Number(b.dataset.row)
+    drawRows()
+    document.querySelector('[data-row="' + selected + '"]').focus({preventScroll:true})
+    return
+  }
+  switch (b.dataset.do) {
+    case 'overview': overview(); break
+    case 'prev': pickTurn(index-1); break
+    case 'next': pickTurn(index+1); break
+    case 'back': rowStart-=perPage; drawRows(); break
+    case 'forward': rowStart+=perPage; drawRows(); break
+    case 'order':
+      viewRange = viewRange === 'time' ? 'solo' : 'time'
+      rowStart = Math.floor(Math.max(0,order().indexOf(selected)) / perPage) * perPage
+      render()
+      break
+    case 'forget': local = null; use(launch); break
+    case 'locale': zh=!zh; render(); break
+    case 'copy': copy(); break
+    case 'save': download(); break
+    case 'help': help(); break
+    case 'paste': paste(); break
+    case 'parse': {
+      const data = new Blob([$('text').value])
+      $('text').value = ''
+      $('dialog').close()
+      readFile(data)
+      break
+    }
+    case 'open': $('dialog').close(); $('file').click(); break
+    case 'close': stopWorker(); $('dialog').close(); break
+    case 'dismiss': $('notice').hidden = true; break
+  }
+})
+$('dialog').addEventListener('close', () => {
+  if (!$('dialog').open) { stopWorker(); $('dialog').replaceChildren() }
+})
+document.addEventListener('change', ({target}) => {
+  if (target.id === 'mode') use(target.value)
+  if (target.id === 'file') {
+    const file = target.files[0]
+    target.value = ''
+    readFile(file)
+  }
+})
+document.addEventListener('input', ({target}) => {
+  if (target.id === 'cut') { cut = Number(target.value); simulate() }
+})
+document.addEventListener('dragover', e => {
+  if (!e.dataTransfer.types.includes('Files')) return
+  e.preventDefault()
+  if (!$('dialog').open) $('drop').hidden = false
+})
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').hidden = true })
+document.addEventListener('drop', e => {
+  e.preventDefault()
+  $('drop').hidden = true
+  if ($('dialog').open) return
+  const files = e.dataTransfer.files
+  if (files.length === 1) readFile(files[0])
+  else errorNotice('multiple')
+})
+use(mode)
+</script>
+</body>
+</html>

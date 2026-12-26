@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__DIGEST__'; worker-src blob:; connect-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Drop a Codex or Claude Code JSONL log to see which tool calls overlapped. Try the example, find gaps and share a content-free timeline. Processing stays local.">
+<meta name="theme-color" content="#f4f7fb">
+<link rel="icon" href="data:image/svg+xml,__MARK__">
+<title>Waitscope · Codex and Claude Code turn profiler</title>
+<style>__STYLE__</style>
+</head>
+<body>
+<noscript>Waitscope needs JavaScript for local processing. The CLI also works offline.</noscript>
+<header id="top"></header>
+<main id="main">
+  <div id="controls"></div>
+  <div id="notice" role="alert" hidden></div>
+  <article id="instrument"></article>
+  <footer id="foot"></footer>
+</main>
+<input type="file" id="file" accept=".jsonl,.ndjson,.json,.log,application/json,text/plain" hidden>
+<div id="drop" hidden></div>
+<div id="status" role="status" class="sr"></div>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script id="initial" type="application/json">null</script>
+<script>__APP__</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+name: Report a timing or format issue
+description: Share a small synthetic example that demonstrates a discrepancy.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not upload transcripts, screenshots of conversations, paths, tool arguments or credentials. Start from the examples folder and change the event types or relative timings.
+  - type: dropdown
+    id: source
+    attributes:
+      label: Client
+      options:
+        - Codex
+        - Claude Code
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and observed measurements
+      placeholder: I expected 10 seconds of coverage and saw 14.
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Small synthetic JSONL fixture
+      description: Use invented IDs and timestamps. Omit input and output contents.
+      render: json

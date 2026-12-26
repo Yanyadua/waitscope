@@ -1,0 +1,19 @@
+{
+  "name": "waitscope",
+  "version": "0.1.0",
+  "description": "Local turn timelines and overlap analysis for Codex and Claude Code",
+  "license": "MIT",
+  "author": "Yanyadua",
+  "type": "module",
+  "private": true,
+  "bin": { "waitscope": "./bin/waitscope.mjs" },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "dist": "node scripts/build.mjs --dist",
+    "check": "node scripts/build.mjs --check && node --test"
+  },
+  "engines": { "node": ">=20" },
+  "repository": "github:Yanyadua/waitscope",
+  "homepage": "https://yanyadua.github.io/waitscope/"
+}

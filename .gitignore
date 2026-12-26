@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+coverage/
+*.jsonl
+!examples/codex.jsonl
+!examples/claude.jsonl
+*.log
+*.html
+!docs/index.html
+*.zip
+*.tgz
+dist/
+!src/shell.html
